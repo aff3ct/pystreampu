@@ -150,6 +150,54 @@ For the best performance:
 - the first execution of a codelet compiles it: run a first execution before measuring
   times.
 
+## Checking that a codelet does not allocate
+
+A codelet that allocates memory eventually triggers the garbage collector of Julia, and a
+collection stops **all** the threads that run Julia code: one allocating codelet degrades
+the latency of every Julia stage. pyStreamPU can tell which codelets may allocate, before
+the chain is deployed. The check needs the
+[AllocCheck.jl](https://github.com/JuliaLang/AllocCheck.jl) package, installed with the
+Julia that pyStreamPU is compiled with (`julia -e 'using Pkg; Pkg.add("AllocCheck")'`).
+
+- **When a codelet is compiled** (at its first execution), the codelet of a module with
+  `jl_safe=True` is analyzed for the types it is bound with. If it may allocate, a warning
+  lists the sites on the standard error:
+
+    ```
+    (WW) Julia codelet 'decode' may allocate (2 allocation(s), 0 dynamic dispatch(es), 0 runtime call(s)): a collection stops every thread that runs Julia code.
+        allocation of Memory{Float32} in decode, line 22
+        allocation of Vector{Float32} in decode, line 22
+    ```
+
+    `spu.julia.set_alloc_check("off" | "safe" | "all")` or the `SPU_JL_ALLOC_CHECK`
+    environment variable select the codelets that are checked (`"all"` also checks the
+    modules with `jl_safe=False`).
+
+- **On demand**, `spu.julia.check_allocs()` checks every codelet compiled so far, whatever
+  the `jl_safe` of its module, prints one report per codelet and returns the number of
+  codelets that may allocate. `spu.julia.check_allocs("decode")` only checks the codelets
+  whose Julia function is `decode`.
+
+- `spu.julia.gc_stats()` returns the counters of the garbage collector (collections, pause
+  time, allocated bytes); the difference of two snapshots is what the collector really did.
+
+```python
+seq.exec()  # first execution: the codelets are compiled
+before = spu.julia.gc_stats()
+seq.exec()
+print((spu.julia.gc_stats() - before).n_collections, "collection(s)")
+
+if spu.julia.check_allocs("decode") > 0:
+    print("'decode' will trigger the garbage collector")
+```
+
+An allocation-free report is a proof for the bound types (exception paths excluded). The
+check is static and conservative: a guarded path that is never taken (a buffer resized on
+a configuration change, the aliasing fallback of a broadcast such as `out .= in .* 2`) is
+reported too, and the counters of `gc_stats` tell whether it is taken. The check takes
+about a second per codelet, plus the loading of AllocCheck.jl, during the first execution:
+run a first execution before measuring times, or disable it (`"off"`).
+
 ## Errors
 
 By default (`jl_safe=True`), a Julia exception in a codelet is raised in Python as a

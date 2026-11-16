@@ -1,5 +1,10 @@
 #ifdef SPU_JULIA
 
+#include <sstream>
+#include <string>
+#include <tuple>
+#include <utility>
+
 #include "wrapper/Julia/Julia.hpp"
 #include "wrapper/Julia/gc_region.hpp"
 
@@ -139,6 +144,70 @@ pyspu::wrapper::wrap_julia(py::handle scope)
         Raises:
             spu.exceptions.JuliaError: if the evaluation raises a Julia exception
             spu.exceptions.RuntimeError: if the file cannot be read
+    )pbdoc");
+
+    julia_class.def_static(
+      "set_alloc_check",
+      [](const std::string& mode)
+      {
+          pyspu::wrapper::julia_init();
+          pyspu::wrapper::Julia_gc_unsafe_region gc_unsafe;
+          Julia::set_alloc_check(mode);
+          pyspu::wrapper::check_julia_exception("Julia error");
+      },
+      "mode"_a,
+      R"pbdoc(
+        Select the Julia codelets that are checked for heap allocations when they are compiled.
+
+        Args:
+            mode (str): "off" (no codelet), "safe" (codelets of the modules in safe mode,
+                default) or "all"
+
+        Raises:
+            spu.exceptions.InvalidArgument: if the mode is unknown
+    )pbdoc");
+
+    julia_class.def_static(
+      "check_allocs",
+      [](const std::string& function_name)
+      {
+          pyspu::wrapper::julia_init();
+          pyspu::wrapper::Julia_gc_unsafe_region gc_unsafe;
+          std::stringstream report;
+          const size_t n_may_allocate = Julia::check_allocs(function_name, report);
+          return std::make_pair(n_may_allocate, report.str());
+      },
+      "function_name"_a = "",
+      R"pbdoc(
+        Check the Julia codelets compiled so far for heap allocations.
+
+        Args:
+            function_name (str): name of the Julia function of the codelets to check, every
+                codelet if empty
+
+        Returns:
+            tuple[int, str]: number of codelets that may allocate, and the report
+
+        Raises:
+            spu.exceptions.JuliaError: if the AllocCheck.jl package cannot be loaded, or if no
+                compiled codelet is named `function_name`
+    )pbdoc");
+
+    julia_class.def_static(
+      "gc_stats",
+      []()
+      {
+          pyspu::wrapper::julia_init();
+          pyspu::wrapper::Julia_gc_unsafe_region gc_unsafe;
+          const Julia::GC_stats stats = Julia::gc_stats();
+          return std::make_tuple(stats.n_collections, stats.n_full_collections, stats.pause_ns, stats.allocated_bytes);
+      },
+      R"pbdoc(
+        Read the counters of the Julia garbage collector, since Julia was started.
+
+        Returns:
+            tuple[int, int, int, int]: number of collections, number of full collections,
+                time spent in the collections (ns), bytes allocated on the Julia heap
     )pbdoc");
 }
 

@@ -257,6 +257,72 @@ def test_pipeline_python_julia_gc(tmp_path, n_threads):
     np.testing.assert_array_equal(np.fromfile(out_path, dtype=np.uint8), data)
 
 
+CODE_LOOP = """
+function {name}(sck_in, sck_out, rnt_frame_id, rnt_n_frames_per_wave)
+    for i in eachindex(sck_in)
+        sck_out[i] = sck_in[i] + one(eltype(sck_in))
+    end
+    return 0
+end"""
+
+# same computation through a temporary array: one heap allocation per execution
+CODE_TMP = """
+function {name}(sck_in, sck_out, rnt_frame_id, rnt_n_frames_per_wave)
+    tmp = sck_in .+ one(eltype(sck_in))
+    copyto!(sck_out, tmp)
+    return 0
+end"""
+
+
+def test_gc_stats():
+    n, n_exec = 1024, 200
+    x = spu.array(np.zeros(n, dtype=np.int32))
+    diffs = {}
+    for name, code in (("t_gc_loop", CODE_LOOP), ("t_gc_tmp", CODE_TMP)):
+        mdl = make_stateless(name, code.format(name=name), n=n)
+        codelet = getattr(mdl, name)
+        np.testing.assert_array_equal(codelet(x).numpy, np.ones((1, n)))  # first execution: compilation
+        before = spu.julia.gc_stats()
+        assert isinstance(before, spu.julia.GC_stats) and before.allocated_bytes > 0
+        for _ in range(n_exec):
+            codelet(x)
+        diffs[name] = spu.julia.gc_stats() - before
+        assert min(diffs[name]) >= 0
+    # the temporary array of `t_gc_tmp`: at least 4 * n bytes per execution
+    assert diffs["t_gc_tmp"].allocated_bytes - diffs["t_gc_loop"].allocated_bytes >= n_exec * n * 4
+
+
+def test_alloc_check(capfd):
+    with pytest.raises(spu.exceptions.InvalidArgument):
+        spu.julia.set_alloc_check("sometimes")
+    spu.julia.set_alloc_check("safe")  # the default mode, whatever SPU_JL_ALLOC_CHECK
+
+    x = spu.array(np.zeros(N, dtype=np.int32))
+    mdl_loop = make_stateless("t_ac_loop", CODE_LOOP.format(name="t_ac_loop"))
+    mdl_loop.jl_safe = False  # not checked when it is compiled
+    mdl_loop.t_ac_loop(x)
+    assert "t_ac_loop" not in capfd.readouterr().err
+    mdl_tmp = make_stateless("t_ac_tmp", CODE_TMP.format(name="t_ac_tmp"))
+    mdl_tmp.t_ac_tmp(x)  # safe module: checked when it is compiled
+    err = capfd.readouterr().err
+
+    try:
+        n_may_allocate = spu.julia.check_allocs("t_ac_tmp")
+    except spu.exceptions.JuliaError:
+        pytest.skip("the AllocCheck.jl package of Julia is not installed")
+    assert n_may_allocate == 1
+    assert "'t_ac_tmp' may allocate" in capfd.readouterr().out  # report of the explicit check
+    assert "'t_ac_tmp' may allocate" in err  # warning printed when the codelet was compiled
+
+    # the codelet of the unsafe module is checked too, and proven allocation-free
+    assert spu.julia.check_allocs("t_ac_loop", verbose=False) == 0
+    assert capfd.readouterr().out == ""
+    n_all, report = spu.Julia.check_allocs()  # every codelet compiled so far, by all the tests
+    assert n_all >= 1 and "'t_ac_loop' is allocation-free" in report and "'t_ac_tmp' may allocate" in report
+    with pytest.raises(spu.exceptions.JuliaError, match="t_ac_unknown"):
+        spu.julia.check_allocs("t_ac_unknown")
+
+
 def run_python(code, cwd):
     """Run Python code in a new process (Julia is stopped at its exit): (return code, output).
 

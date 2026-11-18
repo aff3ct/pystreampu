@@ -19,7 +19,9 @@ pyspu::wrapper::wrap_pipeline(py::handle scope)
 {
   auto sys = py::module::import("sys");
   auto pipeline_class =
-    py::class_<spu::runtime::Pipeline, spu::tools::Interface_get_set_n_frames>(scope, "_Pipeline", R"pbdoc(
+    py::class_<spu::runtime::Pipeline,
+               spu::tools::Interface_get_set_n_frames,
+               pyspu::wrapper::Gil_released_holder<spu::runtime::Pipeline>>(scope, "_Pipeline", R"pbdoc(
         C++ pipeline of StreamPU: a graph split into stages that run concurrently.
 
         Each stage is a sequence with its own number of threads; consecutive stages exchange
@@ -42,17 +44,15 @@ pyspu::wrapper::wrap_pipeline(py::handle scope)
                                  if (!spu::tools::Thread_pinning::is_init())
                                      spu::tools::Thread_pinning::init();
                              }
-                             // destroyed with the GIL released: see `Gil_released_on_destruction`
-                             return std::unique_ptr<spu::runtime::Pipeline>(
-                               new pyspu::wrapper::Gil_released_on_destruction<spu::runtime::Pipeline>(
-                                 firsts,
-                                 lasts,
-                                 sep_stages,
-                                 n_threads,
-                                 synchro_buffer_sizes,
-                                 synchro_active_waiting,
-                                 thread_pinning,
-                                 puids));
+                             // owned by the holder of the class (`Gil_released_holder`)
+                             return new spu::runtime::Pipeline(firsts,
+                                                               lasts,
+                                                               sep_stages,
+                                                               n_threads,
+                                                               synchro_buffer_sizes,
+                                                               synchro_active_waiting,
+                                                               thread_pinning,
+                                                               puids);
                          }),
                        "firsts"_a,
                        "lasts"_a,

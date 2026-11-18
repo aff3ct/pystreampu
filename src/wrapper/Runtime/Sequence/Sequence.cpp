@@ -19,18 +19,15 @@ pyspu::wrapper::wrap_sequence(py::handle scope)
     auto sequence_class = py::class_<spu::runtime::Sequence,
                                      spu::tools::Interface_clone,
                                      spu::tools::Interface_get_set_n_frames,
-                                     spu::tools::Interface_is_done>(scope, "_Sequence", py::dynamic_attr(), R"pbdoc(
+                                     spu::tools::Interface_is_done,
+                                     pyspu::wrapper::Gil_released_holder<spu::runtime::Sequence>>(
+      scope, "_Sequence", py::dynamic_attr(), R"pbdoc(
         C++ sequence of StreamPU: a graph of bound tasks, executed on one or several threads.
 
         Use `streampu.Sequence`, which can also be built from sockets.
     )pbdoc");
 
-    sequence_class.def(pyspu::wrapper::init_gil_released_on_destruction<spu::runtime::Sequence,
-                                                                        spu::runtime::Task&,
-                                                                        const size_t,
-                                                                        const bool,
-                                                                        const std::string&,
-                                                                        bool>(),
+    sequence_class.def(py::init<spu::runtime::Task&, const size_t, const bool, const std::string&, bool>(),
                        "first"_a,
                        "n_threads"_a = 1,
                        "thread_pinning"_a = false,
@@ -46,21 +43,16 @@ pyspu::wrapper::wrap_sequence(py::handle scope)
             sequence_pinning_policy (str): pinning policy, see the StreamPU documentation
             tasks_inplace (bool): execute the tasks in place when possible
     )pbdoc",
-                       py::return_value_policy::take_ownership);
-    sequence_class.def(pyspu::wrapper::init_gil_released_on_destruction<spu::runtime::Sequence,
-                                                                        spu::runtime::Task&,
-                                                                        spu::runtime::Task&,
-                                                                        const size_t,
-                                                                        const bool,
-                                                                        const std::string&,
-                                                                        bool>(),
-                       "first"_a,
-                       "last"_a,
-                       "n_threads"_a = 1,
-                       "thread_pinning"_a = false,
-                       "sequence_pinning_policy"_a = std::string(""),
-                       "tasks_inplace"_a = true,
-                       R"pbdoc(
+py::return_value_policy::take_ownership);
+    sequence_class.def(
+      py::init<spu::runtime::Task&, spu::runtime::Task&, const size_t, const bool, const std::string&, bool>(),
+      "first"_a,
+      "last"_a,
+      "n_threads"_a = 1,
+      "thread_pinning"_a = false,
+      "sequence_pinning_policy"_a = std::string(""),
+      "tasks_inplace"_a = true,
+      R"pbdoc(
         Build a sequence from its first task(s), and possibly its last tasks and the tasks
         to exclude.
 
@@ -70,13 +62,12 @@ pyspu::wrapper::wrap_sequence(py::handle scope)
             sequence_pinning_policy (str): pinning policy, see the StreamPU documentation
             tasks_inplace (bool): execute the tasks in place when possible
     )pbdoc",
-                       py::return_value_policy::take_ownership);
-    sequence_class.def(pyspu::wrapper::init_gil_released_on_destruction<spu::runtime::Sequence,
-                                                                        const std::vector<spu::runtime::Task*>&,
-                                                                        const size_t,
-                                                                        const bool,
-                                                                        const std::string&,
-                                                                        const bool>(),
+py::return_value_policy::take_ownership);
+    sequence_class.def(py::init<const std::vector<spu::runtime::Task*>&,
+                                const size_t,
+                                const bool,
+                                const std::string&,
+                                const bool>(),
                        "firsts"_a,
                        "n_threads"_a = 1,
                        "thread_pinning"_a = false,
@@ -92,15 +83,14 @@ pyspu::wrapper::wrap_sequence(py::handle scope)
             sequence_pinning_policy (str): pinning policy, see the StreamPU documentation
             tasks_inplace (bool): execute the tasks in place when possible
     )pbdoc",
-                       py::return_value_policy::take_ownership);
-    sequence_class.def(pyspu::wrapper::init_gil_released_on_destruction<spu::runtime::Sequence,
-                                                                        const std::vector<spu::runtime::Task*>&,
-                                                                        const std::vector<spu::runtime::Task*>&,
-                                                                        const std::vector<spu::runtime::Task*>&,
-                                                                        const size_t,
-                                                                        const bool,
-                                                                        const std::string&,
-                                                                        const bool>(),
+py::return_value_policy::take_ownership);
+    sequence_class.def(py::init<const std::vector<spu::runtime::Task*>&,
+                                const std::vector<spu::runtime::Task*>&,
+                                const std::vector<spu::runtime::Task*>&,
+                                const size_t,
+                                const bool,
+                                const std::string&,
+                                const bool>(),
                        "firsts"_a,
                        "lasts"_a,
                        "exclusions"_a,
@@ -118,7 +108,7 @@ pyspu::wrapper::wrap_sequence(py::handle scope)
             sequence_pinning_policy (str): pinning policy, see the StreamPU documentation
             tasks_inplace (bool): execute the tasks in place when possible
     )pbdoc",
-                       py::return_value_policy::take_ownership);
+py::return_value_policy::take_ownership);
     /*sequence_class.def(py::init<const std::vector<const spu::runtime::Task *> &,
     const std::vector<const spu::runtime::Task *> &, const std::vector<const
     spu::runtime::Task *> &, const size_t, const bool, const std::vector<size_t>

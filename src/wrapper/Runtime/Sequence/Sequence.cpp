@@ -19,7 +19,9 @@ pyspu::wrapper::wrap_sequence(py::handle scope)
     auto sequence_class = py::class_<spu::runtime::Sequence,
                                      spu::tools::Interface_clone,
                                      spu::tools::Interface_get_set_n_frames,
-                                     spu::tools::Interface_is_done>(scope, "_Sequence", py::dynamic_attr(), R"pbdoc(
+                                     spu::tools::Interface_is_done,
+                                     pyspu::wrapper::Gil_released_holder<spu::runtime::Sequence>>(
+      scope, "_Sequence", py::dynamic_attr(), R"pbdoc(
         C++ sequence of StreamPU: a graph of bound tasks, executed on one or several threads.
 
         Use `streampu.Sequence`, which can also be built from sockets.

@@ -17,6 +17,15 @@ variables:
   GIT_STRATEGY: clone
   GIT_DEPTH: 0
   GIT_SUBMODULE_STRATEGY: recursive
+  # StreamPU (github.com/kouchy/streampu) is a private repository: git authenticates with
+  # the masked variable STREAMPU_DEPLOY_KEY (type Variable: Settings > CI/CD > Variables),
+  # a classic GitHub token of rtajan with the scope `repo`. These variables are git
+  # configuration read from the environment (git >= 2.31): they apply to the clone of the
+  # submodules by the runner and to the git commands of the jobs (ci/update_streampu.py),
+  # on every runner, without writing the token in a .gitconfig.
+  GIT_CONFIG_COUNT: "1"
+  GIT_CONFIG_KEY_0: "url.https://rtajan:${STREAMPU_DEPLOY_KEY}@github.com/kouchy/.insteadOf"
+  GIT_CONFIG_VALUE_0: "https://github.com/kouchy/"
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
   CI_BASE_IMAGE: "python:3.12"
   PYTEST_WORKERS: 4  # pytest-xdist processes in the test jobs

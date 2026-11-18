@@ -25,7 +25,12 @@ pyspu::wrapper::wrap_sequence(py::handle scope)
         Use `streampu.Sequence`, which can also be built from sockets.
     )pbdoc");
 
-    sequence_class.def(py::init<spu::runtime::Task&, const size_t, const bool, const std::string&, bool>(),
+    sequence_class.def(pyspu::wrapper::init_gil_released_on_destruction<spu::runtime::Sequence,
+                                                                        spu::runtime::Task&,
+                                                                        const size_t,
+                                                                        const bool,
+                                                                        const std::string&,
+                                                                        bool>(),
                        "first"_a,
                        "n_threads"_a = 1,
                        "thread_pinning"_a = false,
@@ -41,16 +46,21 @@ pyspu::wrapper::wrap_sequence(py::handle scope)
             sequence_pinning_policy (str): pinning policy, see the StreamPU documentation
             tasks_inplace (bool): execute the tasks in place when possible
     )pbdoc",
-py::return_value_policy::take_ownership);
-    sequence_class.def(
-      py::init<spu::runtime::Task&, spu::runtime::Task&, const size_t, const bool, const std::string&, bool>(),
-      "first"_a,
-      "last"_a,
-      "n_threads"_a = 1,
-      "thread_pinning"_a = false,
-      "sequence_pinning_policy"_a = std::string(""),
-      "tasks_inplace"_a = true,
-      R"pbdoc(
+                       py::return_value_policy::take_ownership);
+    sequence_class.def(pyspu::wrapper::init_gil_released_on_destruction<spu::runtime::Sequence,
+                                                                        spu::runtime::Task&,
+                                                                        spu::runtime::Task&,
+                                                                        const size_t,
+                                                                        const bool,
+                                                                        const std::string&,
+                                                                        bool>(),
+                       "first"_a,
+                       "last"_a,
+                       "n_threads"_a = 1,
+                       "thread_pinning"_a = false,
+                       "sequence_pinning_policy"_a = std::string(""),
+                       "tasks_inplace"_a = true,
+                       R"pbdoc(
         Build a sequence from its first task(s), and possibly its last tasks and the tasks
         to exclude.
 
@@ -60,12 +70,13 @@ py::return_value_policy::take_ownership);
             sequence_pinning_policy (str): pinning policy, see the StreamPU documentation
             tasks_inplace (bool): execute the tasks in place when possible
     )pbdoc",
-py::return_value_policy::take_ownership);
-    sequence_class.def(py::init<const std::vector<spu::runtime::Task*>&,
-                                const size_t,
-                                const bool,
-                                const std::string&,
-                                const bool>(),
+                       py::return_value_policy::take_ownership);
+    sequence_class.def(pyspu::wrapper::init_gil_released_on_destruction<spu::runtime::Sequence,
+                                                                        const std::vector<spu::runtime::Task*>&,
+                                                                        const size_t,
+                                                                        const bool,
+                                                                        const std::string&,
+                                                                        const bool>(),
                        "firsts"_a,
                        "n_threads"_a = 1,
                        "thread_pinning"_a = false,
@@ -81,14 +92,15 @@ py::return_value_policy::take_ownership);
             sequence_pinning_policy (str): pinning policy, see the StreamPU documentation
             tasks_inplace (bool): execute the tasks in place when possible
     )pbdoc",
-py::return_value_policy::take_ownership);
-    sequence_class.def(py::init<const std::vector<spu::runtime::Task*>&,
-                                const std::vector<spu::runtime::Task*>&,
-                                const std::vector<spu::runtime::Task*>&,
-                                const size_t,
-                                const bool,
-                                const std::string&,
-                                const bool>(),
+                       py::return_value_policy::take_ownership);
+    sequence_class.def(pyspu::wrapper::init_gil_released_on_destruction<spu::runtime::Sequence,
+                                                                        const std::vector<spu::runtime::Task*>&,
+                                                                        const std::vector<spu::runtime::Task*>&,
+                                                                        const std::vector<spu::runtime::Task*>&,
+                                                                        const size_t,
+                                                                        const bool,
+                                                                        const std::string&,
+                                                                        const bool>(),
                        "firsts"_a,
                        "lasts"_a,
                        "exclusions"_a,
@@ -106,7 +118,7 @@ py::return_value_policy::take_ownership);
             sequence_pinning_policy (str): pinning policy, see the StreamPU documentation
             tasks_inplace (bool): execute the tasks in place when possible
     )pbdoc",
-py::return_value_policy::take_ownership);
+                       py::return_value_policy::take_ownership);
     /*sequence_class.def(py::init<const std::vector<const spu::runtime::Task *> &,
     const std::vector<const spu::runtime::Task *> &, const std::vector<const
     spu::runtime::Task *> &, const size_t, const bool, const std::vector<size_t>

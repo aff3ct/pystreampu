@@ -1,6 +1,6 @@
 #include "wrapper/Runtime/Pipeline/Pipeline.hpp"
 
-
+#include "wrapper/Common/Tools/python_codelet.hpp"
 #include "wrapper/Common/pybind11_common.h"
 
 #include <algorithm>
@@ -42,15 +42,17 @@ pyspu::wrapper::wrap_pipeline(py::handle scope)
                                  if (!spu::tools::Thread_pinning::is_init())
                                      spu::tools::Thread_pinning::init();
                              }
+                             // destroyed with the GIL released: see `Gil_released_on_destruction`
                              return std::unique_ptr<spu::runtime::Pipeline>(
-                               new spu::runtime::Pipeline(firsts,
-                                                          lasts,
-                                                          sep_stages,
-                                                          n_threads,
-                                                          synchro_buffer_sizes,
-                                                          synchro_active_waiting,
-                                                          thread_pinning,
-                                                          puids));
+                               new pyspu::wrapper::Gil_released_on_destruction<spu::runtime::Pipeline>(
+                                 firsts,
+                                 lasts,
+                                 sep_stages,
+                                 n_threads,
+                                 synchro_buffer_sizes,
+                                 synchro_active_waiting,
+                                 thread_pinning,
+                                 puids));
                          }),
                        "firsts"_a,
                        "lasts"_a,

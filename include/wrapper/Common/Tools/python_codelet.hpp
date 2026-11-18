@@ -28,24 +28,14 @@ is_python_alive()
 
 // Keep the Python `PyThreadState` alive for the lifetime of each C++ worker thread (`Sequence`
 // or `Pipeline` `std::thread`) instead of allocating and destroying a fresh `PyThreadState`
-// (`PyThreadState_New` + `PyThreadState_DeleteCurrent`, ~1.4 us overhead) on every single task
-// execution. When the C++ `std::thread` exits, the `thread_local` destructor releases the extra
-// reference so `pybind11::gil_scoped_acquire` cleanly deletes the `PyThreadState`.
+// (`PyThreadState_New` + `PyThreadState_DeleteCurrent`) on every single task execution: on a
+// thread that Python does not know, `pybind11::gil_scoped_acquire` creates a state and deletes it
+// when its reference count falls back to zero, that is at the end of each call. When the C++
+// `std::thread` exits, the `thread_local` destructor releases the extra reference so
+// `pybind11::gil_scoped_acquire` cleanly deletes the `PyThreadState`.
 struct Thread_state_keeper
 {
     bool held = false;
-
-    void ensure(pybind11::gil_scoped_acquire& gil)
-    {
-        if (!held)
-        {
-            if (PyGILState_GetThisThreadState() == nullptr)
-            {
-                gil.inc_ref();
-                held = true;
-            }
-        }
-    }
 
     ~Thread_state_keeper()
     {
@@ -58,11 +48,89 @@ struct Thread_state_keeper
     }
 };
 
-inline void
-keep_worker_thread_state_alive(pybind11::gil_scoped_acquire& gil)
+inline Thread_state_keeper&
+worker_thread_state_keeper()
 {
     static thread_local Thread_state_keeper keeper;
-    keeper.ensure(gil);
+    return keeper;
+}
+
+// Acquires the GIL like `pybind11::gil_scoped_acquire` and, on a worker thread that has no Python
+// thread state yet, takes the extra reference of `Thread_state_keeper` on the state that this
+// first acquisition creates.
+//
+// Whether the thread already has a state must be read BEFORE the acquisition: once
+// `gil_scoped_acquire` has created one, `PyGILState_GetThisThreadState()` is no longer null and a
+// worker thread cannot be told apart from a thread created by Python (whose state must not be
+// retained here). `PyGILState_GetThisThreadState()` only reads a thread-specific key and does not
+// need the GIL.
+class Worker_gil_acquire
+{
+    const bool had_no_state; // declared before `gil`: initialized first
+    pybind11::gil_scoped_acquire gil;
+
+  public:
+    Worker_gil_acquire()
+      : had_no_state(!worker_thread_state_keeper().held && PyGILState_GetThisThreadState() == nullptr)
+      , gil()
+    {
+        if (had_no_state)
+        {
+            gil.inc_ref();
+            worker_thread_state_keeper().held = true;
+        }
+    }
+
+    Worker_gil_acquire(const Worker_gil_acquire&) = delete;
+    Worker_gil_acquire& operator=(const Worker_gil_acquire&) = delete;
+};
+
+// Base subobject of `Gil_released_on_destruction`, destroyed after the runtime: takes the GIL back.
+struct Gil_restore_base
+{
+    PyThreadState* saved_tstate = nullptr;
+
+    ~Gil_restore_base()
+    {
+        if (saved_tstate != nullptr) PyEval_RestoreThread(saved_tstate);
+    }
+};
+
+// A runtime `T` (`Sequence` or `Pipeline`) that is destroyed with the GIL released.
+//
+// The destructor of a runtime joins its worker threads, and a worker thread that ran a Python
+// codelet needs the GIL when it exits, to delete the Python thread state retained by
+// `Thread_state_keeper`. Python destroys the runtime with the GIL held: without this class, the
+// join and the exiting thread would wait for each other.
+//
+// Order of destruction: the body of this destructor releases the GIL, then the base `T` is
+// destroyed (the join happens here), then `Gil_restore_base`, declared first, takes the GIL back.
+// The Python references owned by the tasks are released under the GIL by their own deleters
+// (`python_codelet`, `Codelet_call_cache`, `Numba_extra_cache`).
+//
+// A sequence obtained with `clone()` is a plain `Sequence`, still destroyed with the GIL held.
+template<typename T>
+struct Gil_released_on_destruction
+  : private Gil_restore_base
+  , public T
+{
+    using T::T;
+
+    ~Gil_released_on_destruction() override
+    {
+        if (is_python_alive() && PyGILState_Check()) this->saved_tstate = PyEval_SaveThread();
+    }
+};
+
+// `pybind11::init` of a runtime `T` from the arguments `Args` of one of its constructors: the
+// instance is a `Gil_released_on_destruction<T>`.
+template<typename T, typename... Args>
+inline auto
+init_gil_released_on_destruction()
+{
+    return pybind11::init(
+      [](Args... args) -> std::unique_ptr<T>
+      { return std::unique_ptr<T>(new Gil_released_on_destruction<T>(std::forward<Args>(args)...)); });
 }
 
 // Per-codelet-instance cache of the Python wrapper objects passed to a Python codelet
@@ -221,8 +289,7 @@ python_codelet(const pybind11::function& codelet)
              spu::module::Module& m, spu::runtime::Task& t, const size_t frame_id) mutable -> int
     {
         pyspu::wrapper::Julia_gc_safe_region gc_safe;
-        py::gil_scoped_acquire gil;
-        keep_worker_thread_state_alive(gil);
+        Worker_gil_acquire gil;
         if (cache.cached_m != &m || cache.cached_t != &t)
             cache.init(m, t);
 
@@ -379,8 +446,7 @@ numba_cfunc_codelet(const uintptr_t cfunc_addr,
         if (cache.cached_m != &m || cache.cached_w != w)
         {
             pyspu::wrapper::Julia_gc_safe_region gc_safe;
-            py::gil_scoped_acquire gil;
-            keep_worker_thread_state_alive(gil);
+            Worker_gil_acquire gil;
             py::object m_py = py::cast(&m, py::return_value_policy::reference);
             py::tuple packed = (*packer_ptr)(m_py, w);
             cache.extra_ptrs = packed[0].cast<std::vector<uintptr_t>>();

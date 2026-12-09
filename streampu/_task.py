@@ -58,7 +58,7 @@ def _setattr_impl(self: Task, attr: str, value: Any) -> Union[tuple, Socket, Non
     object.__setattr__(self, attr, value)
 
 
-def _getattr_impl(self: Task, attr: str) -> Union[tuple, Socket, None]:
+def _getattr_impl(self: Task, attr: str) -> Socket:
     """Overload __getattr__ of streampu._ext.core.Task.
 
     task.<socket_name> returns the socket named `socket_name` of the task.
@@ -89,11 +89,11 @@ def _dir_impl(self: Task) -> dict:
 
 def _call_impl(
     self: Task,
-    *args: tuple[SocketLike],
+    *args: SocketLike,
     raw_data=False,
     auto_exec=True,
-    **kwargs: dict[str, SocketLike],
-) -> Union[Socket, tuple[Socket], None]:
+    **kwargs: SocketLike,
+) -> Union[Socket, tuple[Socket, ...], None]:
     out_dir = Socket.directions.OUT
 
     inputs = [sckt for sckt in self.sockets if sckt.direction != out_dir]

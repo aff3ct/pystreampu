@@ -219,7 +219,7 @@ class dtype:
     """
 
     @staticmethod
-    def of(name: str) -> numpy.dtype[typing.Any]:
+    def of(name: str) -> dtype:
         """
         Dtype factory.
         """
@@ -237,7 +237,7 @@ class dtype:
 
         """
 
-    def __call__(self: numpy.dtype[typing.Any], data: Socket | np.array) -> Socket:
+    def __call__(self: dtype, data: Socket | np.ndarray) -> Socket:
         """
         Create socket representing `data` with the dtype of `self`.
 
@@ -250,8 +250,8 @@ class dtype:
 
         """
 
-    def __repr__(self: numpy.dtype[typing.Any]) -> str: ...
-    def __str__(self: numpy.dtype[typing.Any]) -> str: ...
+    def __repr__(self: dtype) -> str: ...
+    def __str__(self: dtype) -> str: ...
     @property
     def is_floating_point(self) -> bool:
         """
@@ -271,7 +271,7 @@ class dtype:
         """
 
     @property
-    def numpy(self) -> ...:
+    def numpy(self) -> type[np.generic]:
         """
         Get the corresponding numpy dtype.
         """

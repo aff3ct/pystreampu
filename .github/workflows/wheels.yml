@@ -27,6 +27,9 @@ jobs:
   build_wheels:
     name: wheels ${{ matrix.os }} ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
+    # Windows is not supported yet (not published): its failures do not block the
+    # publication of the other platforms
+    continue-on-error: ${{ matrix.os == 'windows-latest' }}
     strategy:
       fail-fast: false
       # One job per platform and Python version: each wheel compiles the whole of StreamPU,
@@ -36,7 +39,7 @@ jobs:
         os:
           - ubuntu-latest      # Linux x86_64
           - ubuntu-24.04-arm   # Linux aarch64
-          - macos-14           # macOS arm64
+          - macos-15           # macOS arm64
           - macos-15-intel     # macOS x86_64
           - windows-latest     # Windows AMD64 (built and tested, not published)
     steps:

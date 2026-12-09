@@ -143,9 +143,15 @@ sdist.exclude = [
 
 # MSVC does not understand the GCC/Clang flags above, and CMAKE_CXX_FLAGS replaces its
 # default flags, among which /EHsc (C++ exceptions): restore them on Windows
+#
+# StreamPU enables the symbols of cpptrace with addr2line, which needs popen (not in MSVC):
+# with MinGW installed (GitHub runners), it is found and the build fails. Use dbghelp, the
+# debugging library of Windows, instead.
 [[tool.scikit-build.overrides]]
 if.platform-system = "^win32"
 cmake.define.CMAKE_CXX_FLAGS = "/DWIN32 /D_WINDOWS /EHsc"
+cmake.define.CPPTRACE_GET_SYMBOLS_WITH_ADDR2LINE = "OFF"
+cmake.define.CPPTRACE_GET_SYMBOLS_WITH_DBGHELP = "ON"
 
 [tool.setuptools_scm]  # Section required
 write_to = "streampu/_version.py"

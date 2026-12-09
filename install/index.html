@@ -6,25 +6,32 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
+        <meta name="description" content="Python interface of the StreamPU DSEL for streaming applications">
       
+      
+      
+        <link rel="canonical" href="https://aff3ct.github.io/pystreampu/install/">
       
       
         <link rel="prev" href="..">
       
       
-        <link rel="next" href="../first_steps/">
+        <link rel="next" href="../tutorial/first_steps/">
+      
+      
+        
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.6.21">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
-        <title>Setup - StreamPU (Python API)</title>
+        <title>Installation - pyStreamPU</title>
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.2a3383ac.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
       
 
@@ -43,11 +50,12 @@
       
     
     
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
-    
     
     
   </head>
@@ -78,7 +86,7 @@
 
 <header class="md-header md-header--shadow" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href=".." title="StreamPU (Python API)" class="md-header__button md-logo" aria-label="StreamPU (Python API)" data-md-component="logo">
+    <a href=".." title="pyStreamPU" class="md-header__button md-logo" aria-label="pyStreamPU" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -92,13 +100,13 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            StreamPU (Python API)
+            pyStreamPU
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Setup
+              Installation
             
           </span>
         </div>
@@ -152,13 +160,13 @@
     
     
       <div class="md-header__source">
-        <a href="https://gitlab.inria.fr/fec/pystreampu" title="Go to repository" class="md-source" data-md-component="source">
+        <a href="https://github.com/aff3ct/pystreampu" title="Go to repository" class="md-source" data-md-component="source">
   <div class="md-source__icon md-icon">
     
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.0.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
   </div>
   <div class="md-source__repository">
-    Gitlab
+    aff3ct/pystreampu
   </div>
 </a>
       </div>
@@ -188,23 +196,23 @@
 
 <nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href=".." title="StreamPU (Python API)" class="md-nav__button md-logo" aria-label="StreamPU (Python API)" data-md-component="logo">
+    <a href=".." title="pyStreamPU" class="md-nav__button md-logo" aria-label="pyStreamPU" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
 
     </a>
-    StreamPU (Python API)
+    pyStreamPU
   </label>
   
     <div class="md-nav__source">
-      <a href="https://gitlab.inria.fr/fec/pystreampu" title="Go to repository" class="md-source" data-md-component="source">
+      <a href="https://github.com/aff3ct/pystreampu" title="Go to repository" class="md-source" data-md-component="source">
   <div class="md-source__icon md-icon">
     
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.0.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
   </div>
   <div class="md-source__repository">
-    Gitlab
+    aff3ct/pystreampu
   </div>
 </a>
     </div>
@@ -223,9 +231,14 @@
   
   
   <span class="md-ellipsis">
+    
+  
     Home
+  
+
     
   </span>
+  
   
 
       </a>
@@ -254,9 +267,14 @@
   
   
   <span class="md-ellipsis">
-    Setup
+    
+  
+    Installation
+  
+
     
   </span>
+  
   
 
           <span class="md-nav__icon md-icon"></span>
@@ -267,16 +285,23 @@
   
   
   <span class="md-ellipsis">
-    Setup
+    
+  
+    Installation
+  
+
     
   </span>
+  
   
 
       </a>
       
         
 
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="Contents">
   
   
   
@@ -285,14 +310,49 @@
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
-      Table of contents
+      Contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#create-a-virtual-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Create a virtual environment
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pre-built-packages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pre-built packages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Versions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#install-from-the-sources" class="md-nav__link">
     <span class="md-ellipsis">
-      Install from the sources
+      
+        Install from the sources
+      
     </span>
   </a>
   
@@ -301,7 +361,42 @@
         <li class="md-nav__item">
   <a href="#install-with-fine-tuning-of-c-flags" class="md-nav__link">
     <span class="md-ellipsis">
-      Install with fine-tuning of C++ flags
+      
+        Install with fine-tuning of C++ flags
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#julia-modules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Julia modules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#run-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#install-for-development" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install for development
+      
     </span>
   </a>
   
@@ -323,26 +418,44 @@
   
     
     
+      
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
-    <li class="md-nav__item md-nav__item--nested">
       
         
         
-          
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
         
           
-          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
             
   
   
   <span class="md-ellipsis">
-    Getting started
+    
+  
+    Tutorial
+  
+
     
   </span>
+  
   
 
             <span class="md-nav__icon md-icon"></span>
@@ -351,7 +464,11 @@
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
-            Getting started
+            
+  
+    Tutorial
+  
+
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
@@ -362,14 +479,19 @@
   
   
     <li class="md-nav__item">
-      <a href="../first_steps/" class="md-nav__link">
+      <a href="../tutorial/first_steps/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
+    
+  
     First steps
+  
+
     
   </span>
+  
   
 
       </a>
@@ -384,37 +506,160 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../tutorial/going_further/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Going further
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/sequence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building a Sequence
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/parallelism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running in parallel
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
       
         
         
-          
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
         
           
-          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
             
   
   
   <span class="md-ellipsis">
-    Module, Task and Socket
+    
+  
+    How-to guides
+  
+
     
   </span>
+  
   
 
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_2">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
             <span class="md-nav__icon md-icon"></span>
-            Module, Task and Socket
+            
+  
+    How-to guides
+  
+
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
@@ -425,14 +670,19 @@
   
   
     <li class="md-nav__item">
-      <a href="../module/" class="md-nav__link">
+      <a href="../guides/socket_operations/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    Module
+    
+  
+    Working with sockets
+  
+
     
   </span>
+  
   
 
       </a>
@@ -448,14 +698,19 @@
   
   
     <li class="md-nav__item">
-      <a href="../task/" class="md-nav__link">
+      <a href="../guides/python_module/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    Task
+    
+  
+    Writing a module in Python
+  
+
     
   </span>
+  
   
 
       </a>
@@ -471,14 +726,187 @@
   
   
     <li class="md-nav__item">
-      <a href="../socket/" class="md-nav__link">
+      <a href="../guides/cpp_module/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    Socket
+    
+  
+    Writing a module in C++
+  
+
     
   </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/julia_module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing a module in Julia
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/control_flow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Branches and loops
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/profiling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Measuring performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/realtime/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Real-time statistics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/debugging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Debugging and stopping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/visualize/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visualizing a graph
+  
+
+    
+  </span>
+  
   
 
       </a>
@@ -493,6 +921,111 @@
     </li>
   
 
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../reference/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
               
             
               
@@ -502,14 +1035,159 @@
   
   
     <li class="md-nav__item">
-      <a href="../back_to_first_steps/" class="md-nav__link">
+      <a href="../reference/core/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    Back to the first steps
+    
+  
+    Core classes
+  
+
     
   </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/sockets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sockets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/operators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/execution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Execution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
   
 
       </a>
@@ -521,6 +1199,33 @@
           </ul>
         </nav>
       
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dev_guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -538,7 +1243,9 @@
                   <div class="md-sidebar__inner">
                     
 
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+
+<nav class="md-nav md-nav--secondary" aria-label="Contents">
   
   
   
@@ -547,14 +1254,49 @@
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
-      Table of contents
+      Contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#create-a-virtual-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Create a virtual environment
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pre-built-packages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pre-built packages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Versions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#install-from-the-sources" class="md-nav__link">
     <span class="md-ellipsis">
-      Install from the sources
+      
+        Install from the sources
+      
     </span>
   </a>
   
@@ -563,7 +1305,42 @@
         <li class="md-nav__item">
   <a href="#install-with-fine-tuning-of-c-flags" class="md-nav__link">
     <span class="md-ellipsis">
-      Install with fine-tuning of C++ flags
+      
+        Install with fine-tuning of C++ flags
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#julia-modules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Julia modules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#run-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#install-for-development" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install for development
+      
     </span>
   </a>
   
@@ -579,27 +1356,155 @@
           
           
             <div class="md-content" data-md-component="content">
+              
               <article class="md-content__inner md-typeset">
                 
                   
 
 
+  
+    <a href="https://github.com/aff3ct/pystreampu/edit/develop/docs/install.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+    
+      
+    
+    <a href="https://github.com/aff3ct/pystreampu/raw/develop/docs/install.md" title="View source of this page" class="md-content__button md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"/></svg>
+    </a>
+  
 
-<h1 id="installation">Installation</h1>
-<h2 id="install-from-the-sources">Install from the sources</h2>
+
+<h1 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h1>
+<h2 id="create-a-virtual-environment">Create a virtual environment<a class="headerlink" href="#create-a-virtual-environment" title="Permanent link">&para;</a></h2>
+<p>To install <code>pystreampu</code> in a virtual environment, you can use the following
+commands:
+<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python3 -m venv env
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>source env/bin/activate
+</span></code></pre></div></p>
+<h2 id="pre-built-packages">Pre-built packages<a class="headerlink" href="#pre-built-packages" title="Permanent link">&para;</a></h2>
+<p>Wheels are built for Linux (x86_64 and aarch64) and macOS (arm64 and x86_64), for
+Python 3.10 to 3.14 (including the free-threaded 3.14t). There are no wheels for Windows
+for now: on Windows, <code>pip</code> compiles the package from its source distribution, which needs
+a C++ compiler (Visual Studio) and CMake.</p>
+<h2 id="versions">Versions<a class="headerlink" href="#versions" title="Permanent link">&para;</a></h2>
+<p>Each minor version of pyStreamPU embeds one minor version of
+<a href="https://github.com/aff3ct/streampu">StreamPU</a>: pyStreamPU 1.2.x follows StreamPU 1.10.x.
+pyStreamPU also has releases of its own, so each row gives the first version of
+pyStreamPU that embeds a version of StreamPU; the following versions of pyStreamPU embed
+it too, until the next row.</p>
+<table>
+<thead>
+<tr>
+<th>pyStreamPU (from)</th>
+<th>StreamPU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.2.0</td>
+<td>1.10.0</td>
+</tr>
+<tr>
+<td>1.1.4</td>
+<td>1.9.4</td>
+</tr>
+<tr>
+<td>1.1.3</td>
+<td>1.9.3</td>
+</tr>
+<tr>
+<td>1.1.2</td>
+<td>1.9.2</td>
+</tr>
+<tr>
+<td>1.1.1</td>
+<td>1.9.1</td>
+</tr>
+<tr>
+<td>1.1.0</td>
+<td>1.9.0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="install-from-the-sources">Install from the sources<a class="headerlink" href="#install-from-the-sources" title="Permanent link">&para;</a></h2>
 <p>Clone the repository
-<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git clone --recursive git@gitlab.inria.fr:fec/pystreampu.git
+<div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>git clone --recursive https://github.com/aff3ct/pystreampu.git
 </span></code></pre></div>
-then install the python interface of <code>StreamPU</code> using <code>pip3</code>
-<div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pip3 install ./pystreampu
+then install the python interface of <code>StreamPU</code> using <code>pip</code>
+<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pip install ./pystreampu
 </span></code></pre></div>
-If you want more information during compilation, use <code>-v</code> option of the <code>pip3</code> command.</p>
-<h2 id="install-with-fine-tuning-of-c-flags">Install with fine-tuning of C++ flags</h2>
-<p>To install <code>streampu</code>compiled with custom flags, use the following syntax:
-<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pip3 install -Ccmake.define.YOUR_CMAKE_FLAG1=CONTENT1 -Ccmake.define.YOUR_CMAKE_FLAG2=CONTENT2 .
+If you want more information during compilation, use <code>-v</code> option of the <code>pip</code> command.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The compilation of <code>streampu</code> may take a long time, depending on your machine. You can set the variable <code>CMAKE_BUILD_PARALLEL_LEVEL</code> to set the number of parallel jobs used during compilation. For example, to use 4 parallel jobs, you can do:
+<div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>export CMAKE_BUILD_PARALLEL_LEVEL=4
+</span></code></pre></div></p>
+</div>
+<h2 id="install-with-fine-tuning-of-c-flags">Install with fine-tuning of C++ flags<a class="headerlink" href="#install-with-fine-tuning-of-c-flags" title="Permanent link">&para;</a></h2>
+<p>To install <code>streampu</code> compiled with custom flags, use the following syntax:
+<div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>pip install -Ccmake.define.YOUR_CMAKE_FLAG1=CONTENT1 -Ccmake.define.YOUR_CMAKE_FLAG2=CONTENT2 .
 </span></code></pre></div>
-where you can replace <code>YOUR_CMAKE_FLAG1</code>and <code>YOUR_CMAKE_FLAG2</code> by the flags you want
+where you can replace <code>YOUR_CMAKE_FLAG1</code> and <code>YOUR_CMAKE_FLAG2</code> by the flags you want
 and set <code>CONTENT1</code> and <code>CONTENT2</code> values.</p>
+<h2 id="julia-modules">Julia modules<a class="headerlink" href="#julia-modules" title="Permanent link">&para;</a></h2>
+<p>The modules written in Julia (<code>spu.Stateless_Julia</code>, <code>spu.Stateful_Julia</code>, see
+<a href="../guides/julia_module/">Writing a module in Julia</a>) need pyStreamPU compiled with Julia:
+they are not in the packages of PyPI.</p>
+<ol>
+<li>Install Julia (&gt;= 1.10.9), for instance with <a href="https://github.com/JuliaLang/juliaup">juliaup</a>:
+   <div class="highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>curl -fsSL https://install.julialang.org | sh   # or: brew install juliaup
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>juliaup add 1.11 &amp;&amp; juliaup default 1.11
+</span></code></pre></div></li>
+<li>Give the folder of the <code>julia</code> executable to the build (with juliaup, <code>julia</code> in the
+   <code>PATH</code> is a launcher):
+   <div class="highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>export JULIA_BINDIR=$(julia --startup-file=no -e 'print(Sys.BINDIR)')
+</span></code></pre></div></li>
+<li>Build pyStreamPU from its sources with the option <code>SPU_LINK_JULIA</code>, from PyPI:
+   <div class="highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>pip install streampu --no-binary streampu -C cmake.define.SPU_LINK_JULIA=ON
+</span></code></pre></div>
+   or from a clone of the repository:
+   <div class="highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>pip install ./pystreampu -C cmake.define.SPU_LINK_JULIA=ON
+</span></code></pre></div></li>
+<li>Check (from another folder than the repository):
+   <div class="highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>python -c "import streampu as spu; print(spu.julia.available())"
+</span></code></pre></div></li>
+</ol>
+<p>The build prints <code>Found Julia: ...</code> and <code>Julia library folder added to the RPATH of _ext</code>;
+<code>_ext</code> is linked to <code>libjulia</code> of this installation of Julia.</p>
+<p>A C++ extension built against a pyStreamPU compiled with Julia (see
+<a href="../guides/cpp_module/">Writing a module in C++</a>) links <code>libjulia</code> too: its CMake project must
+call <code>find_package(Julia)</code> before <code>find_package(streampu)</code>. pyStreamPU installs the CMake
+package <code>Julia</code> for that, next to the one of StreamPU (<code>streampu.get_cmake_dirs()</code>); it uses the
+Julia of the build of pyStreamPU, unless <code>JULIA_BINDIR</code> gives another one.</p>
+<div class="admonition warning">
+<p class="admonition-title">Rebuild pyStreamPU after an update of Julia</p>
+<p>The compiled extension of pyStreamPU records the absolute path of the folder of
+<code>libjulia</code> (its RPATH) and is built against the headers of this version of Julia. If
+this installation of Julia is updated, moved or removed (for instance when juliaup
+replaces 1.11.7 by 1.11.8 and deletes the old one), <code>import streampu</code> fails with
+<code>Library not loaded: @rpath/libjulia...</code> (macOS) or
+<code>libjulia.so...: cannot open shared object file</code> (Linux), or the Julia modules may
+misbehave. Rebuild pyStreamPU (steps 2 and 3) after each update of Julia, with
+<code>--force-reinstall --no-cache-dir</code> and the <code>build/</code> folder removed when building from
+a clone. To keep a version of Julia for pyStreamPU, pin it with juliaup
+(<code>juliaup add 1.11.7 &amp;&amp; juliaup default 1.11.7</code>).</p>
+</div>
+<h2 id="run-tests">Run tests<a class="headerlink" href="#run-tests" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>pytest tests  # from the root of the repository
+</span></code></pre></div>
+<h2 id="install-for-development">Install for development<a class="headerlink" href="#install-for-development" title="Permanent link">&para;</a></h2>
+<p>To install <code>streampu</code> for development, you can use the following command:
+<div class="highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>pip install -ve './pystreampu[dev,docs]'
+</span></code></pre></div></p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This will install the development dependencies, the testing dependencies, and the documentation dependencies. You can then test the package with <code>pytest</code> and build the documentation using <code>mkdocs</code> command.</p>
+</div>
 
 
 
@@ -648,7 +1553,7 @@ and set <code>CONTENT1</code> and <code>CONTENT2</code> values.</p>
         
         
           
-          <a href="../first_steps/" class="md-footer__link md-footer__link--next" aria-label="Next: First steps">
+          <a href="../tutorial/first_steps/" class="md-footer__link md-footer__link--next" aria-label="Next: First steps">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
@@ -690,10 +1595,11 @@ and set <code>CONTENT1</code> and <code>CONTENT2</code> values.</p>
     
     
       
-      <script id="__config" type="application/json">{"base": "..", "features": ["announce.dismiss", "content.action.edit", "content.action.view", "content.code.annotate", "content.code.copy", "content.tabs.link", "navigation.expand", "navigation.footer"], "search": "../assets/javascripts/workers/search.973d3a69.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["announce.dismiss", "content.action.edit", "content.action.view", "content.code.annotate", "content.code.copy", "content.tabs.link", "navigation.footer", "navigation.indexes", "navigation.sections"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.f55a23d4.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

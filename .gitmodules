@@ -3,4 +3,4 @@
 	url = https://github.com/pybind/pybind11.git
 [submodule "lib/streampu"]
 	path = lib/streampu
-	url = https://github.com/kouchy/streampu.git
+	url = https://github.com/aff3ct/streampu.git

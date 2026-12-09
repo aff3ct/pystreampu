@@ -142,7 +142,9 @@ endif()
 
 option(PYSTREAMPU_COVERAGE "Instrument the wrapper (_ext) for gcov code coverage" OFF)
 if(PYSTREAMPU_COVERAGE)
-    target_compile_options(_ext PRIVATE -O0 -g --coverage)
+    # -fprofile-update=atomic: the wrapper code runs on several threads (sequences,
+    # pipelines); without it the gcov counters race and can end negative (lcov error)
+    target_compile_options(_ext PRIVATE -O0 -g --coverage -fprofile-update=atomic)
     target_link_options(_ext PRIVATE --coverage)
     if(TARGET spu-obj)
         target_compile_options(spu-obj PRIVATE -O2)

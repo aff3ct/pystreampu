@@ -20,8 +20,9 @@ variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
   CI_BASE_IMAGE: "python:3.12"
   PYTEST_WORKERS: 4  # pytest-xdist processes in the test jobs
-  # Wheels and publication (jobs build-wheels-* and publish) are disabled for now: set
-  # BUILD_WHEELS to "true" (project variable, or when running a pipeline) to enable them
+  # Wheels (jobs build-wheels-*) are disabled for now: set BUILD_WHEELS to "true" (project
+  # variable, or when running a pipeline) to enable them. They are not published from
+  # here: the GitHub workflow .github/workflows/wheels.yml publishes the tags on PyPI
   BUILD_WHEELS: "false"
   # Set JULIA_ONLY to "true" when running a pipeline by hand (Build > Pipelines > Run
   # pipeline) to run only the job `julia`
@@ -406,47 +407,6 @@ sdist:
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-
-# Upload the wheels and the sdist of a tag on TestPyPI (default) or PyPI. Needs the masked
-# and protected variable PYPI_API_TOKEN (API token of TestPyPI or PyPI) and protected tags
-# `v*` (Settings > Repository > Protected tags). To publish on PyPI, set the variable
-# PYPI_REPOSITORY_URL to https://upload.pypi.org/legacy/ with the token of PyPI.
-# Single origin of the publication: the GitHub workflow only builds, on demand.
-publish:
-  stage: deploy
-  image: $CI_BASE_IMAGE
-  tags:
-    - x86
-    - docker
-  # optional: the pipeline is still created when some of the wheel jobs are not in it
-  needs:
-    - job: build-wheels-linux
-      artifacts: true
-      optional: true
-    - job: build-wheels-macos
-      artifacts: true
-      optional: true
-    - job: build-wheels-linux-aarch64
-      artifacts: true
-      optional: true
-    - job: sdist
-      artifacts: true
-  variables:
-    TWINE_USERNAME: __token__
-    TWINE_NON_INTERACTIVE: "1"
-  script:
-    - test -n "$PYPI_API_TOKEN" || (echo "PYPI_API_TOKEN is not set (masked and protected variable)"; exit 1)
-    - python -m pip install twine
-    - mkdir -p wheelhouse && ls -l wheelhouse dist
-    - python -m twine check --strict wheelhouse/*.whl dist/*.tar.gz
-    # --skip-existing: the pipeline of a tag can be run again to add wheels to a version
-    # that is already published (the files already uploaded are skipped)
-    - python -m twine upload --skip-existing --repository-url "${PYPI_REPOSITORY_URL:-https://test.pypi.org/legacy/}" -p "$PYPI_API_TOKEN" wheelhouse/*.whl dist/*.tar.gz
-  rules:
-    - if: $BUILD_WHEELS != "true"
-      when: never
-    - if: $CI_COMMIT_TAG
-
 
 # ---------------------------------------------------------------------------
 # Integration of the new versions of StreamPU

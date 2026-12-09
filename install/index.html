@@ -1388,9 +1388,8 @@ commands:
 </span></code></pre></div></p>
 <h2 id="pre-built-packages">Pre-built packages<a class="headerlink" href="#pre-built-packages" title="Permanent link">&para;</a></h2>
 <p>Wheels are built for Linux (x86_64 and aarch64) and macOS (arm64 and x86_64), for
-Python 3.10 to 3.14 (including the free-threaded 3.14t). There are no wheels for Windows
-for now: on Windows, <code>pip</code> compiles the package from its source distribution, which needs
-a C++ compiler (Visual Studio) and CMake.</p>
+Python 3.10 to 3.14 (including the free-threaded 3.14t). Windows is not supported for
+now: pyStreamPU does not compile with MSVC yet.</p>
 <h2 id="versions">Versions<a class="headerlink" href="#versions" title="Permanent link">&para;</a></h2>
 <p>Each minor version of pyStreamPU embeds one minor version of
 <a href="https://github.com/aff3ct/streampu">StreamPU</a>: pyStreamPU 1.2.x follows StreamPU 1.10.x.

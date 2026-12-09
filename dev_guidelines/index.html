@@ -1413,10 +1413,10 @@ time the C++ bindings change, and commit the result:</p>
 <p>The CI job <code>stubs</code> checks that they are up to date.</p>
 <h2 id="publishing-a-version">Publishing a version<a class="headerlink" href="#publishing-a-version" title="Permanent link">&para;</a></h2>
 <p>The GitHub workflow <code>.github/workflows/wheels.yml</code> (repository <code>aff3ct/pystreampu</code>)
-builds the wheels of Linux (x86_64, aarch64), macOS (arm64, x86_64) and Windows, for every
-Python version of <code>requires-python</code>, and the sdist. Run by hand (Actions &gt; wheels &gt; Run
-workflow), it only builds and tests them. On a tag <code>v*</code>, it also publishes them, except
-the Windows wheels (not supported yet):</p>
+builds the wheels of Linux (x86_64, aarch64) and macOS (arm64, x86_64), for every Python
+version of <code>requires-python</code>, and the sdist. There are no Windows wheels: pyStreamPU does
+not compile with MSVC yet. Run by hand (Actions &gt; wheels &gt; Run workflow), the workflow
+only builds and tests them. On a tag <code>v*</code>, it also publishes them:</p>
 <ol>
 <li>on TestPyPI, right after the build;</li>
 <li>on PyPI, once a reviewer of the GitHub environment <code>pypi</code> approves the deployment.

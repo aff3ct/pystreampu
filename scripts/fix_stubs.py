@@ -8,6 +8,8 @@ after `import streampu`, which adds Python methods to the C++ classes:
 - their docstrings are re-indented by pybind11-stubgen as a whole, so that every line
   but the first one is indented too much: the extra indentation is removed so that the
   sections (Args, Returns...) are recognized by mkdocstrings.
+- some pybind11 properties have no type in their generated signatures, and dtype
+  annotations can be mistaken for NumPy dtypes: correct these known signatures.
 
 It also makes `_ext/__init__.pyi` the same with or without Julia: the submodule `jl` is
 listed when `jl.pyi` exists (kept by generate_stubs.sh from a build with Julia), and
@@ -29,12 +31,28 @@ IMPORTS = {
     "SocketLike": "from streampu._typing import SocketLike",
     "np": "import numpy as np",
     "Socket": "from streampu._ext.core import Socket",
+    "numpy": "import numpy",
+}
+
+SIGNATURES = {
+    "_ext/core.pyi": {
+        "def dtype(self) -> ...:": "def dtype(self) -> streampu._ext.dtype:",
+        "def task(self) -> ...:": "def task(self) -> Task:",
+        "def module(self) -> ...:": "def module(self) -> Module:",
+        "def __getitem__(self, arg0: typing.Any) -> typing.Any:": "def __getitem__(self, arg0: str) -> Socket:",
+        "output_dtype: numpy.dtype[typing.Any]": "output_dtype: streampu._ext.dtype",
+    },
+    "_ext/__init__.pyi": {
+        "def of(name: str) -> numpy.dtype[typing.Any]:": "def of(name: str) -> dtype:",
+        "self: numpy.dtype[typing.Any]": "self: dtype",
+        "def numpy(self) -> ...:": "def numpy(self) -> type[np.generic]:",
+    },
 }
 
 
 def _defined_names(tree: ast.Module) -> set:
     names = set(dir(builtins))
-    for node in ast.walk(tree):
+    for node in tree.body:
         if isinstance(node, (ast.ClassDef, ast.FunctionDef)):
             names.add(node.name)
         elif isinstance(node, ast.Import):
@@ -99,6 +117,12 @@ def fix_docstrings(source: str) -> str:
     return "\n".join(lines)
 
 
+def fix_signatures(source: str, relative_path: str) -> str:
+    for original, replacement in SIGNATURES.get(relative_path, {}).items():
+        source = source.replace(original, replacement)
+    return source
+
+
 def fix_julia(source: str, has_jl_stubs: bool) -> str:
     """`_ext/__init__.pyi`: same content whether the stubs come from a build with Julia or not."""
     source = re.sub(r"^has_julia: bool = (True|False)$", "has_julia: bool", source, flags=re.M)
@@ -122,9 +146,11 @@ def fix_julia(source: str, has_jl_stubs: bool) -> str:
 
 
 def main(folder: str) -> None:
-    for path in sorted(Path(folder).rglob("*.pyi")):
+    root = Path(folder)
+    for path in sorted(root.rglob("*.pyi")):
         source = path.read_text()
-        fixed = fix_docstrings(fix_imports(source))
+        fixed = fix_signatures(source, path.relative_to(root).as_posix())
+        fixed = fix_docstrings(fix_imports(fixed))
         if path.name == "__init__.pyi" and path.parent.name == "_ext":
             fixed = fix_julia(fixed, (path.parent / "jl.pyi").exists())
         if fixed != source:

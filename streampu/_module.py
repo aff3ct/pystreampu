@@ -12,14 +12,14 @@ from ._typing import SocketLike
 
 def _call_impl(
     self: Module,
-    *args: tuple[SocketLike],
+    *args: SocketLike,
     raw_data: bool = False,
-    **kwargs: dict[str, SocketLike],
-) -> Union[Socket, tuple[Socket], None]:
+    **kwargs: SocketLike,
+) -> Union[Socket, tuple[Socket, ...], None]:
     return self.tasks[0](*args, raw_data=raw_data, **kwargs)
 
 
-def getattr_impl(self: Module, attr: str) -> Union[Task, Socket]:
+def getattr_impl(self: Module, attr: str) -> Task:
     """Overload __getattr__ of streampu._ext.core.Module.
 
     module[task_name] will return the task named `task_name` of the module.

@@ -24,7 +24,7 @@ float64 = _ext.float64
 Socket = _ext.core.Socket
 
 
-def _dtype_call(self: dtype, data: Union[Socket, np.array]) -> Socket:
+def _dtype_call(self: dtype, data: Union[Socket, np.ndarray]) -> Socket:
     """Create socket representing `data` with the dtype of `self`.
 
     Args:

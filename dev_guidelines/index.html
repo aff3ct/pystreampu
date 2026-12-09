@@ -1177,10 +1177,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#building-and-publishing-the-wheels" class="md-nav__link">
+  <a href="#publishing-a-version" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Building and publishing the wheels
+        Publishing a version
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#building-the-wheels-on-gitlab-ci" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Building the wheels on GitLab CI
       
     </span>
   </a>
@@ -1290,10 +1301,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#building-and-publishing-the-wheels" class="md-nav__link">
+  <a href="#publishing-a-version" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Building and publishing the wheels
+        Publishing a version
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#building-the-wheels-on-gitlab-ci" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Building the wheels on GitLab CI
       
     </span>
   </a>
@@ -1389,19 +1411,43 @@ time the C++ bindings change, and commit the result:</p>
 <div class="highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>scripts/generate_stubs.sh
 </span></code></pre></div>
 <p>The CI job <code>stubs</code> checks that they are up to date.</p>
-<h2 id="building-and-publishing-the-wheels">Building and publishing the wheels<a class="headerlink" href="#building-and-publishing-the-wheels" title="Permanent link">&para;</a></h2>
-<p>The wheels are built by GitLab CI on the tags <code>v*</code>, or on demand (Build &gt; Pipelines &gt;
-Run pipeline), when the variable <code>BUILD_WHEELS</code> is <code>"true"</code>. It is <code>"false"</code> by default
-for now: the jobs below are then not created. Set it in Settings &gt; CI/CD &gt; Variables, or
-when running a pipeline. The pipeline of a tag can be run again later (Run pipeline, on
-the tag) to add the wheels of some platforms to a version that is already published:
-<code>publish</code> skips the files already uploaded, and the files of PyPI cannot be replaced.</p>
+<h2 id="publishing-a-version">Publishing a version<a class="headerlink" href="#publishing-a-version" title="Permanent link">&para;</a></h2>
+<p>The GitHub workflow <code>.github/workflows/wheels.yml</code> (repository <code>aff3ct/pystreampu</code>)
+builds the wheels of Linux (x86_64, aarch64), macOS (arm64, x86_64) and Windows, for every
+Python version of <code>requires-python</code>, and the sdist. Run by hand (Actions &gt; wheels &gt; Run
+workflow), it only builds and tests them. On a tag <code>v*</code>, it also publishes them, except
+the Windows wheels (not supported yet):</p>
+<ol>
+<li>on TestPyPI, right after the build;</li>
+<li>on PyPI, once a reviewer of the GitHub environment <code>pypi</code> approves the deployment.
+   A failure on TestPyPI does not block this step. Before approving, check the version
+   on TestPyPI
+   (<code>pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple streampu==X.Y.Z</code>),
+   or install the wheels of the artifact <code>dist</code> of the run.</li>
+</ol>
+<p>To publish a version, tag the commit of <code>develop</code> and push the tag to GitHub:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>git<span class="w"> </span>tag<span class="w"> </span>-a<span class="w"> </span>v1.5.0<span class="w"> </span>-m<span class="w"> </span><span class="s2">"v1.5.0"</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>git<span class="w"> </span>push<span class="w"> </span>aff3ct<span class="w"> </span>v1.5.0
+</span></code></pre></div>
+<p>The version of the package is the tag (setuptools_scm). The files of PyPI cannot be
+replaced: a fix needs a new version.</p>
+<p>The publication on PyPI uses Trusted Publishing, with no token. Setup, once, on PyPI
+(Account &gt; Publishing &gt; Add a new pending publisher): project <code>streampu</code>, owner <code>aff3ct</code>,
+repository <code>pystreampu</code>, workflow <code>wheels.yml</code>, environment <code>pypi</code>. On GitHub
+(Settings &gt; Environments), create the environments <code>testpypi</code> and <code>pypi</code>; give <code>pypi</code>
+some required reviewers and restrict its deployments to the tags <code>v*</code>.</p>
+<p>The publication on TestPyPI uses an API token, in the secret <code>TEST_PYPI_API_TOKEN</code> of the
+environment <code>testpypi</code>: Trusted Publishing needs a maintainer of the project <code>streampu</code> on
+TestPyPI to set it up.</p>
+<h2 id="building-the-wheels-on-gitlab-ci">Building the wheels on GitLab CI<a class="headerlink" href="#building-the-wheels-on-gitlab-ci" title="Permanent link">&para;</a></h2>
+<p>GitLab CI can also build the wheels, without publishing them, on the tags <code>v*</code> or on
+demand (Build &gt; Pipelines &gt; Run pipeline), when the variable <code>BUILD_WHEELS</code> is <code>"true"</code>.
+It is <code>"false"</code> by default for now: the jobs below are then not created. Set it in
+Settings &gt; CI/CD &gt; Variables, or when running a pipeline.</p>
 <ul>
 <li><code>build-wheels-linux</code> (Linux x86_64) and <code>sdist</code> run on the x86 runner;</li>
 <li><code>build-wheels-macos</code> (macOS arm64 and x86_64) and <code>build-wheels-linux-aarch64</code> run on
-  an Apple Silicon Mac registered as a runner (shell executor, tag <code>macos-arm64</code>);</li>
-<li>on a tag, <code>publish</code> uploads all of them to TestPyPI, or to PyPI when the variable
-  <code>PYPI_REPOSITORY_URL</code> is <code>https://upload.pypi.org/legacy/</code>.</li>
+  an Apple Silicon Mac registered as a runner (shell executor, tag <code>macos-arm64</code>).</li>
 </ul>
 <p>Setup of the Apple Silicon runner, under a dedicated user account (a standard account,
 for example <code>gitlab-runner</code>, with no access to personal data):</p>
@@ -1435,26 +1481,21 @@ for example <code>gitlab-runner</code>, with no access to personal data):</p>
   account (System Settings &gt; Users &amp; Groups), so that the runner comes back after a
   restart.</li>
 </ul>
-<p>Publication: the masked and protected variable <code>PYPI_API_TOKEN</code> holds an API token of
-TestPyPI (or PyPI), and the tags <code>v*</code> must be protected (Settings &gt; Repository &gt;
-Protected tags) so that the job of a tag can read it.</p>
-<p>The GitHub workflow <code>.github/workflows/wheels.yml</code> only runs on demand and publishes
-nothing: it can test the platforms that GitLab does not cover, such as Windows.</p>
 <h2 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Permanent link">&para;</a></h2>
 <p>The documentation is written in Markdown in <code>docs/</code> and built with MkDocs:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>mkdocs<span class="w"> </span>serve<span class="w">            </span><span class="c1"># local preview at http://127.0.0.1:8000</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>mkdocs<span class="w"> </span>build<span class="w"> </span>--strict<span class="w">   </span><span class="c1"># same check as the CI</span>
+<div class="highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>mkdocs<span class="w"> </span>serve<span class="w">            </span><span class="c1"># local preview at http://127.0.0.1:8000</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>mkdocs<span class="w"> </span>build<span class="w"> </span>--strict<span class="w">   </span><span class="c1"># same check as the CI</span>
 </span></code></pre></div>
 <p>The task graphs of the documentation (<code>docs/assets/*.svg</code>) are drawn with the TikZ
 library <a href="https://github.com/kouchy/pgflibrarystreampu">pgflibrarystreampu</a>. Their sources
 are in <code>docs/assets/Tex_files/</code>; rebuild them with a LaTeX distribution providing <code>latex</code>
 and <code>dvisvgm</code>:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>scripts/build_figures.sh<span class="w">               </span><span class="c1"># all the figures</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>scripts/build_figures.sh<span class="w"> </span>index_graph<span class="w">   </span><span class="c1"># one figure</span>
+<div class="highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>scripts/build_figures.sh<span class="w">               </span><span class="c1"># all the figures</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>scripts/build_figures.sh<span class="w"> </span>index_graph<span class="w">   </span><span class="c1"># one figure</span>
 </span></code></pre></div>
 <p>The outputs shown in the examples are written by hand. <code>scripts/check_tutorial.py</code> runs
 the examples of the documentation and compares their results with these outputs:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>python<span class="w"> </span>scripts/check_tutorial.py
+<div class="highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>python<span class="w"> </span>scripts/check_tutorial.py
 </span></code></pre></div>
 <h2 id="updating-streampu">Updating StreamPU<a class="headerlink" href="#updating-streampu" title="Permanent link">&para;</a></h2>
 <p>Each minor version of pyStreamPU embeds one minor version of StreamPU (see the table of
@@ -1473,8 +1514,8 @@ are integrated one at a time, by <code>ci/update_streampu.py</code>:</p>
 features of the wrapper): the bot computes the new version from the latest tag of
 pyStreamPU, so the numbers of pyStreamPU and StreamPU do not have to match.</p>
 <p>To see the plan of the next version without changing anything:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>python<span class="w"> </span>ci/update_streampu.py<span class="w"> </span>--dry-run
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>python<span class="w"> </span>ci/update_streampu.py<span class="w"> </span>--dry-run<span class="w"> </span>--from<span class="w"> </span>v1.9.4<span class="w"> </span>--to<span class="w"> </span>v1.10.0<span class="w">   </span><span class="c1"># any two tags</span>
+<div class="highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>python<span class="w"> </span>ci/update_streampu.py<span class="w"> </span>--dry-run
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>python<span class="w"> </span>ci/update_streampu.py<span class="w"> </span>--dry-run<span class="w"> </span>--from<span class="w"> </span>v1.9.4<span class="w"> </span>--to<span class="w"> </span>v1.10.0<span class="w">   </span><span class="c1"># any two tags</span>
 </span></code></pre></div>
 
 

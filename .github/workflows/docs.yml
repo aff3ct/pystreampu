@@ -4,7 +4,8 @@
 # sources and the committed type stubs of streampu._ext (scripts/generate_stubs.sh).
 # Keep the package list in sync with the `docs` extra of pyproject.toml.
 #
-# One-time setup on GitHub: Settings > Pages > Source: "GitHub Actions".
+# The site is pushed to the branch gh-pages (mkdocs gh-deploy), which GitHub Pages serves:
+# Settings > Pages > Source: "Deploy from a branch", branch gh-pages, folder / (root).
 name: docs
 
 on:
@@ -21,32 +22,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  docs:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write  # push to gh-pages
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # mkdocs gh-deploy updates the existing gh-pages branch
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Build
+      - name: Install MkDocs
         run: |
           python -m pip install --upgrade pip
           python -m pip install mkdocs mkdocs-material "mkdocstrings[python]" "pymdown-extensions<12"  # see pyproject.toml
-          mkdocs build --strict --site-dir site
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-
-  deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Build
+        run: mkdocs build --strict --site-dir site
+      - name: Publish to gh-pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdocs gh-deploy --strict --force --message "Deployed {sha} with MkDocs version: {version}"

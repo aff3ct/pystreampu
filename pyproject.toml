@@ -56,9 +56,9 @@ dependencies = [
 dynamic = ["version"]
 
 [project.urls]
-Documentation = "https://rtajan.github.io/pystreampu/"
-Source = "https://github.com/rtajan/pystreampu"
-Issues = "https://github.com/rtajan/pystreampu/issues"
+Documentation = "https://aff3ct.github.io/pystreampu/"
+Source = "https://github.com/aff3ct/pystreampu"
+Issues = "https://github.com/aff3ct/pystreampu/issues"
 
 [project.optional-dependencies]
 dev = [

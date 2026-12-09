@@ -159,7 +159,7 @@ stubs:
 
   script:
     - python -m pip install dist/*.whl  # wheel of build-linux
-    - python -m pip install pybind11-stubgen==2.5.5 black==26.5.1 isort==8.0.1  # same as pyproject.toml
+    - python -m pip install pybind11-stubgen==2.5.5 black==26.10.1 isort==8.0.1  # same as pyproject.toml
     - python -m pip list 2>/dev/null | grep -i -E "^(pybind11|pybind11-stubgen|black|isort) "
     - ./scripts/generate_stubs.sh
     - git diff -- streampu/_ext > stubs.diff
@@ -283,7 +283,7 @@ black:
   <<: *linux_aff3ct_base
 
   script:
-    - python -m pip install black==26.5.1
+    - python -m pip install black==26.10.1
     - black --check ./streampu
     - black --check ./examples
 

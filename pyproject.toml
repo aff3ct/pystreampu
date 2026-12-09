@@ -65,7 +65,7 @@ dev = [
   "flake8",
   # Pinned: the CI regenerates the stubs and checks the formatting with the same versions
   "isort==8.0.1",
-  "black==26.5.1",
+  "black==26.10.1",
   "pytest>=6.0",
   "pytest-xdist",
   "pybind11-stubgen==2.5.5",

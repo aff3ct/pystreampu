@@ -27,9 +27,6 @@ jobs:
   build_wheels:
     name: wheels ${{ matrix.os }} ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
-    # Windows is not supported yet (not published): its failures do not block the
-    # publication of the other platforms
-    continue-on-error: ${{ matrix.os == 'windows-latest' }}
     strategy:
       fail-fast: false
       # One job per platform and Python version: each wheel compiles the whole of StreamPU,
@@ -41,7 +38,7 @@ jobs:
           - ubuntu-24.04-arm   # Linux aarch64
           - macos-15           # macOS arm64
           - macos-15-intel     # macOS x86_64
-          - windows-latest     # Windows AMD64 (built and tested, not published)
+          # No Windows for now: pyStreamPU does not compile with MSVC yet
     steps:
       - uses: actions/checkout@v4
         with:
@@ -87,8 +84,6 @@ jobs:
         with:
           name: sdist
           path: dist
-      # Windows is not supported yet (see the classifiers of pyproject.toml)
-      - run: rm -f dist/*-win_amd64.whl
       - run: ls -l dist
       - run: pipx run twine check --strict dist/*
       - uses: actions/upload-artifact@v4

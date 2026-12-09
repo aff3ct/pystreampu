@@ -59,10 +59,10 @@ The CI job `stubs` checks that they are up to date.
 ## Publishing a version
 
 The GitHub workflow `.github/workflows/wheels.yml` (repository `aff3ct/pystreampu`)
-builds the wheels of Linux (x86_64, aarch64), macOS (arm64, x86_64) and Windows, for every
-Python version of `requires-python`, and the sdist. Run by hand (Actions > wheels > Run
-workflow), it only builds and tests them. On a tag `v*`, it also publishes them, except
-the Windows wheels (not supported yet):
+builds the wheels of Linux (x86_64, aarch64) and macOS (arm64, x86_64), for every Python
+version of `requires-python`, and the sdist. There are no Windows wheels: pyStreamPU does
+not compile with MSVC yet. Run by hand (Actions > wheels > Run workflow), the workflow
+only builds and tests them. On a tag `v*`, it also publishes them:
 
 1. on TestPyPI, right after the build;
 2. on PyPI, once a reviewer of the GitHub environment `pypi` approves the deployment.

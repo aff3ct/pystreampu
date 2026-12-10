@@ -1,6 +1,9 @@
 # StreamPU
 
 [![wheels](https://github.com/aff3ct/pystreampu/actions/workflows/wheels.yml/badge.svg)](https://github.com/aff3ct/pystreampu/actions/workflows/wheels.yml)
+[![PyPI](https://img.shields.io/pypi/v/streampu)](https://pypi.org/project/streampu/)
+[![Python versions](https://img.shields.io/pypi/pyversions/streampu)](https://pypi.org/project/streampu/)
+[![coverage](https://codecov.io/gh/aff3ct/pystreampu/branch/develop/graph/badge.svg)](https://codecov.io/gh/aff3ct/pystreampu)
 [![documentation](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://aff3ct.github.io/pystreampu/)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 

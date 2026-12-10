@@ -6,7 +6,7 @@ the GIL, and can keep a state. This guide builds a module `Adder` with a task
 available in Python.
 
 The complete project is in the folder
-[`examples/custom_cpp_module`](https://github.com/rtajan/pystreampu/tree/develop/examples/custom_cpp_module)
+[`examples/custom_cpp_module`](https://github.com/aff3ct/pystreampu/tree/develop/examples/custom_cpp_module)
 of the repository; the code shown on this page is included from it.
 
 ```text

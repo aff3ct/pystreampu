@@ -13,7 +13,7 @@ The data of the sockets are shared with Julia without copy.
     Julia (see the installation page).
 
 The complete example of this page is in
-[`examples/custom_julia_module`](https://github.com/rtajan/pystreampu/tree/develop/examples/custom_julia_module).
+[`examples/custom_julia_module`](https://github.com/aff3ct/pystreampu/tree/develop/examples/custom_julia_module).
 
 ## A module without state
 

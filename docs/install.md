@@ -34,7 +34,7 @@ it too, until the next row.
 ## Install from the sources
 Clone the repository
 ```
-git clone --recursive https://github.com/rtajan/pystreampu.git
+git clone --recursive https://github.com/aff3ct/pystreampu.git
 ```
 then install the python interface of `StreamPU` using `pip`
 ```

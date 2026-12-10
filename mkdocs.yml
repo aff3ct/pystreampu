@@ -1,9 +1,9 @@
 site_name: pyStreamPU
 site_description: Python interface of the StreamPU DSEL for streaming applications
-site_url: https://rtajan.github.io/pystreampu/
+site_url: https://aff3ct.github.io/pystreampu/
 
-repo_url: https://github.com/rtajan/pystreampu
-repo_name: rtajan/pystreampu
+repo_url: https://github.com/aff3ct/pystreampu
+repo_name: aff3ct/pystreampu
 edit_uri: edit/develop/docs/
 
 nav:

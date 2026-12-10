@@ -59,7 +59,9 @@ jobs:
           python -m pip install . pytest pytest-xdist
       - name: Tests
         run: |
-          python -P -c "import streampu; print('streampu loaded from:', streampu.__file__)"
+          # From another folder: the `streampu/` folder of the repository is not imported
+          # (`python -P` would do it, but only from Python 3.11)
+          (cd "${RUNNER_TEMP}" && python -c "import streampu; print('streampu loaded from:', streampu.__file__)")
           pytest tests -n 4
 
   checks:

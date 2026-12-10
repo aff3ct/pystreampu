@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Prepare the integration of the next version of StreamPU in pyStreamPU.
 
-Run by the scheduled pipeline `update-streampu` (.gitlab-ci.yml). When StreamPU has a
-version newer than the one embedded (`SPU_OVERRIDE_VERSION` in pyproject.toml), it:
+Run by the scheduled workflow `update-streampu` (.github/workflows/update-streampu.yml).
+When StreamPU has a version newer than the one embedded (`SPU_OVERRIDE_VERSION` in
+pyproject.toml), it:
 
 1. analyses the changes of StreamPU between the two versions (public headers, classes,
    CMake options, dependencies) and writes an integration plan;
 2. creates the branch `streampu-X.Y.Z`: submodule on the new tag, `SPU_OVERRIDE_VERSION`,
    table of versions in docs/install.md;
-3. opens a merge request whose description is the plan: a ready merge request when only
-   the internals of StreamPU change, a draft when its API or its build options change.
+3. opens a pull request whose description is the plan: a ready pull request when only
+   the internals of StreamPU change, a draft when its API or its build options change,
+   and runs the workflow `ci` on it.
 
 Versions are integrated one at a time (the next tag, not the latest), and each minor
 version of pyStreamPU follows one minor version of StreamPU. The new version of pyStreamPU
@@ -20,7 +22,7 @@ minor version of pyStreamPU.
 Usage:
     python ci/update_streampu.py --dry-run            # print the plan, change nothing
     python ci/update_streampu.py --dry-run --from v1.9.4 --to v1.10.0
-    python ci/update_streampu.py                      # in the CI (needs STREAMPU_BOT_TOKEN)
+    python ci/update_streampu.py                      # in GitHub Actions (needs GITHUB_TOKEN)
 
 Only the standard library is used.
 """
@@ -182,7 +184,7 @@ def plan(old, new, py_new, a):
     out = [
         f"## Update StreamPU from {old} to {new}",
         "",
-        f"pyStreamPU version after the merge: **{py_new or '?'}**, the next version when this merge request "
+        f"pyStreamPU version after the merge: **{py_new or '?'}**, the next version when this pull request "
         "was created. If another version of pyStreamPU has been tagged since, take the next one instead and "
         "update the table of `docs/install.md`.",
         "",
@@ -253,28 +255,36 @@ def update_files(old, new, py_new):
         return False
     row = f"| {py_new[1:]:<17} | {new[1:]:<8} |\n"
     doc = doc[: sep.end()] + row + doc[sep.end() :]
-    if parse(new)[:2] != parse(old)[:2]:  # sentence about the series
-        p = parse(py_new)
-        doc = re.sub(
-            r"pyStreamPU \d+\.\d+\.x follows StreamPU \d+\.\d+\.x",
-            f"pyStreamPU {p[0]}.{p[1]}.x follows StreamPU {parse(new)[0]}.{parse(new)[1]}.x",
-            doc,
-        )
+    # Example of the text above the table: "pyStreamPU X.Y.Z and later embed StreamPU A.B.C"
+    doc = re.sub(
+        r"(pyStreamPU )\d+\.\d+\.\d+(\s+and\s+later\s+embed\s+StreamPU )\d+\.\d+\.\d+",
+        rf"\g<1>{py_new[1:]}\g<2>{new[1:]}",
+        doc,
+    )
     open(INSTALL_DOC, "w", encoding="utf-8").write(doc)
     return True
 
 
-def gitlab_api(method, path, data=None):
-    url = f"{os.environ['CI_API_V4_URL']}/projects/{os.environ['CI_PROJECT_ID']}{path}"
+def github_api(method, path, data=None):
+    """Call the REST API of GitHub on this repository, with the token of the workflow."""
+    api = os.environ.get("GITHUB_API_URL", "https://api.github.com")
+    url = f"{api}/repos/{os.environ['GITHUB_REPOSITORY']}{path}"
     body = json.dumps(data).encode() if data is not None else None
     req = urllib.request.Request(
         url,
         data=body,
         method=method,
-        headers={"PRIVATE-TOKEN": os.environ["STREAMPU_BOT_TOKEN"], "Content-Type": "application/json"},
+        headers={
+            "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "Content-Type": "application/json",
+            "User-Agent": "pystreampu-ci",
+        },
     )
     with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)
+        text = r.read()
+    return json.loads(text) if text else {}
 
 
 def main():
@@ -306,10 +316,10 @@ def main():
     if args.dry_run:
         return
 
-    for var in ("STREAMPU_BOT_TOKEN", "CI_API_V4_URL", "CI_PROJECT_ID", "CI_SERVER_HOST", "CI_PROJECT_PATH"):
+    for var in ("GITHUB_TOKEN", "GITHUB_REPOSITORY"):
         if not os.environ.get(var):
-            sys.exit(f"{var} is not set (see .gitlab-ci.yml, job update-streampu)")
-    target = os.environ.get("CI_DEFAULT_BRANCH", "develop")
+            sys.exit(f"{var} is not set (see .github/workflows/update-streampu.yml)")
+    target = os.environ.get("TARGET_BRANCH", "develop")
 
     run(["git", "checkout", "-B", branch])
     git_sub("checkout", "--quiet", new)
@@ -320,34 +330,42 @@ def main():
         [
             "git",
             "-c",
-            "user.name=pyStreamPU bot",
+            "user.name=github-actions[bot]",
             "-c",
-            "user.email=noreply@" + os.environ["CI_SERVER_HOST"],
+            "user.email=41898282+github-actions[bot]@users.noreply.github.com",
             "commit",
             "--quiet",
             "-m",
             f"Update StreamPU to {new}",
         ]
     )
-    env = os.environ
-    remote = f"https://oauth2:{env['STREAMPU_BOT_TOKEN']}@{env['CI_SERVER_HOST']}/{env['CI_PROJECT_PATH']}.git"
-    # ci.skip: no branch pipeline, the merge request pipeline runs when the merge request is created
-    run(["git", "push", "--quiet", "-o", "ci.skip", remote, f"HEAD:refs/heads/{branch}"])
+    # The checkout of the workflow keeps the token of the workflow for `origin`
+    run(["git", "push", "--quiet", "origin", f"HEAD:refs/heads/{branch}"])
 
-    mr = gitlab_api(
+    pr = github_api(
         "POST",
-        "/merge_requests",
+        "/pulls",
         {
-            "source_branch": branch,
-            "target_branch": target,
-            "title": ("Draft: " if a["big"] else "") + f"Update StreamPU to {new}",
-            "description": text,
-            "remove_source_branch": True,
-            "squash": True,
-            "labels": "streampu-update",
+            "head": branch,
+            "base": target,
+            "title": f"Update StreamPU to {new}",
+            "body": text,
+            "draft": a["big"],
         },
     )
-    print("Merge request:", mr.get("web_url"))
+    print("Pull request:", pr.get("html_url"))
+    try:
+        github_api("POST", f"/issues/{pr['number']}/labels", {"labels": ["streampu-update"]})
+    except urllib.error.URLError as e:
+        print(f"Label not added: {e}")
+    # A pull request opened with the token of a workflow does not trigger the workflows
+    # (`pull_request` event): run `ci` on the branch explicitly, its checks are shown in the
+    # pull request (same commit)
+    try:
+        github_api("POST", "/actions/workflows/ci.yml/dispatches", {"ref": branch})
+        print(f"Workflow ci started on {branch}")
+    except urllib.error.URLError as e:
+        print(f"Workflow ci not started ({e}): run it by hand (Actions > ci > Run workflow, branch {branch})")
 
 
 if __name__ == "__main__":

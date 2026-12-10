@@ -162,17 +162,21 @@ python scripts/check_tutorial.py
 
 ## Updating StreamPU
 
-Each minor version of pyStreamPU embeds one minor version of StreamPU (see the table of
-versions in the [installation page](install.md#versions)). The new versions of StreamPU
-are integrated one at a time, by `ci/update_streampu.py`:
+Each version of pyStreamPU embeds one version of StreamPU (see the table of versions in
+the [installation page](install.md#versions)). The new versions of StreamPU are integrated
+one at a time, by `ci/update_streampu.py`:
 
-- the scheduled pipeline `update-streampu` (variable `STREAMPU_UPDATE=true`) runs it on
-  the default branch. When StreamPU has a newer tag than `SPU_OVERRIDE_VERSION`, it
-  creates the branch `streampu-X.Y.Z` (submodule, `SPU_OVERRIDE_VERSION`, table of
-  versions) and opens a merge request whose description is the integration plan. The
-  merge request is a draft when StreamPU changes its public headers, its classes, its
-  CMake options or its dependencies;
-- after the merge (squash), tag the default branch with the version given in the plan.
+- the GitHub workflow `update-streampu` runs it every Monday, and by hand (Actions >
+  update-streampu > Run workflow, with an optional tag and a dry-run mode). When StreamPU
+  has a newer tag than `SPU_OVERRIDE_VERSION`, it creates the branch `streampu-X.Y.Z`
+  (submodule, `SPU_OVERRIDE_VERSION`, table of versions) and opens a pull request whose
+  description is the integration plan, then runs the workflow `ci` on it. The pull
+  request is a draft when StreamPU changes its public headers, its classes, its CMake
+  options or its dependencies;
+- after the merge (squash), tag `develop` with the version given in the plan.
+
+The workflow uses its own token: in Settings > Actions > General > Workflow permissions,
+"Allow GitHub Actions to create and approve pull requests" must be checked.
 
 pyStreamPU also has releases of its own between two versions of StreamPU (fixes, new
 features of the wrapper): the bot computes the new version from the latest tag of

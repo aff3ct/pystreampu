@@ -1,0 +1,64 @@
+# Integration of the new versions of StreamPU (ci/update_streampu.py).
+#
+# Every Monday, and by hand (Actions > update-streampu > Run workflow): when StreamPU has a
+# newer tag than the embedded one (SPU_OVERRIDE_VERSION in pyproject.toml), creates the
+# branch `streampu-X.Y.Z` and opens a pull request whose description is the integration
+# plan (draft when the API of StreamPU changes), then runs the workflow `ci` on it.
+#
+# Uses the token of the workflow: in Settings > Actions > General > Workflow permissions,
+# "Allow GitHub Actions to create and approve pull requests" must be checked.
+name: update-streampu
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"  # Monday, 06:00 UTC
+  workflow_dispatch:
+    inputs:
+      to:
+        description: "StreamPU tag to integrate (default: the next one)"
+        required: false
+        default: ""
+      dry_run:
+        description: "Only write the plan, change nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  update-streampu:
+    # Not on the forks
+    if: github.repository == 'aff3ct/pystreampu'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write       # push the branch streampu-X.Y.Z
+      pull-requests: write  # open the pull request
+      issues: write         # label of the pull request
+      actions: write        # run the workflow ci on the branch
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+          submodules: recursive
+          fetch-depth: 0  # tags of pyStreamPU, for the next version
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Update StreamPU
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_BRANCH: develop
+          TO: ${{ inputs.to }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args=()
+          if [[ "${DRY_RUN}" == "true" ]]; then args+=(--dry-run); fi
+          if [[ -n "${TO}" ]]; then args+=(--to "${TO}"); fi
+          python ci/update_streampu.py "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: streampu-update-plan
+          path: streampu-update-plan.md
+          if-no-files-found: ignore

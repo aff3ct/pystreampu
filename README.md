@@ -1,10 +1,13 @@
 # StreamPU
 
+[![CI](https://github.com/aff3ct/pystreampu/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/aff3ct/pystreampu/actions/workflows/ci.yml?query=branch%3Adevelop)
 [![wheels](https://github.com/aff3ct/pystreampu/actions/workflows/wheels.yml/badge.svg)](https://github.com/aff3ct/pystreampu/actions/workflows/wheels.yml)
 [![PyPI](https://img.shields.io/pypi/v/streampu)](https://pypi.org/project/streampu/)
 [![Python versions](https://img.shields.io/pypi/pyversions/streampu)](https://pypi.org/project/streampu/)
 [![coverage](https://codecov.io/gh/aff3ct/pystreampu/branch/develop/graph/badge.svg)](https://codecov.io/gh/aff3ct/pystreampu)
 [![documentation](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://aff3ct.github.io/pystreampu/)
+[![DOI](https://img.shields.io/badge/DOI-10.1002%2Fcpe.7820-blue)](https://doi.org/10.1002/cpe.7820)
+[![code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 Python bindings for [StreamPU](https://github.com/aff3ct/streampu), a C++ Domain

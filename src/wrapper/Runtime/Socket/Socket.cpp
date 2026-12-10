@@ -6,6 +6,7 @@
 
 #include "wrapper/Runtime/Socket/Socket.hpp"
 #include "wrapper/Common/Tools/Type/Type.hpp"
+#include "wrapper/Common/Tools/running_codelet.hpp"
 
 namespace py = pybind11;
 using namespace py::literals;
@@ -111,7 +112,9 @@ get_cached_socket_array_ptr(PyObject* self_obj, const bool is_wave)
 
         const auto& mdl = (cache != nullptr && cache->mdl != nullptr) ? *cache->mdl : self.get_task().get_module();
         const size_t n_frames = mdl.get_n_frames();
-        const size_t n_row = is_wave ? mdl.get_n_frames_per_wave() : n_frames;
+        // In the Python codelet of the task, `numpy` is the view of the current wave, like `wave`:
+        // `dataptr` then points to the first frame of the wave (see `running_codelet.hpp`).
+        const size_t n_row = is_wave ? mdl.get_n_frames_per_wave() : numpy_view_rows(self.get_task(), mdl);
         const size_t n_elmts = self.get_n_elmts();
 
         if (cache != nullptr)
@@ -310,8 +313,9 @@ pyspu::wrapper::wrap_socket(py::handle scope)
           if (s.get_dataptr() == nullptr)
               return py::buffer_info(nullptr, s.get_datatype_size(), type_map[s.get_datatype()], 0);
 
-          size_t n_frames = s.get_task().get_module().get_n_frames();
-          size_t n_row = n_frames;
+          const auto& mdl = s.get_task().get_module();
+          size_t n_frames = mdl.get_n_frames();
+          size_t n_row = numpy_view_rows(s.get_task(), mdl); // rows of the wave in the codelet of the task
           size_t n_col = s.get_n_elmts() / n_frames;
 
           return py::buffer_info(s.get_dataptr(),            /* Pointer to buffer */
@@ -335,7 +339,8 @@ pyspu::wrapper::wrap_socket(py::handle scope)
       "numpy",
       [](py::handle self) -> py::array
       { return py::reinterpret_steal<py::array>(check_new_ref(get_cached_socket_array_ptr(self.ptr(), false))); },
-      "NumPy view of the data of the socket (no copy), with one row per frame.");
+      "NumPy view of the data of the socket (no copy), with one row per frame. In the Python codelet of "
+      "its task, only the frames of the current call (like `wave`).");
     py_socket.def_property_readonly(
       "memoryview",
       [](py::handle self) -> py::memoryview

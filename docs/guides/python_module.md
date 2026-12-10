@@ -49,6 +49,18 @@ mdl.create_codelet(task, scale)
 The arrays are 2D (one row per frame): write the codelet so that it works on all the
 rows, as above.
 
+With [several frames per execution](../tutorial/sequence.md#process-several-frames-at-once)
+(`n_frames > 1`), the codelet is called once per **wave** of `n_frames_per_wave` frames:
+by default once per frame, with `frame_id` = 0, 1, … In the codelet, `numpy` and `wave`
+then only hold the rows of the current wave, never the other frames. Set
+`mdl.n_frames_per_wave = n_frames` to process all the frames in a single call.
+
+!!! warning "pyStreamPU 1.5.0 and earlier"
+    In these versions, `numpy` kept `n_frames` rows in a codelet called once per wave,
+    starting at the current frame: the rows after the first ones were not part of the
+    call, and the last ones were past the end of the buffer. Use `wave` in the codelets
+    that must also run on these versions.
+
 ## Use the module
 
 The task can now be called like any other task:

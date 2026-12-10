@@ -151,21 +151,34 @@ The result is `[[16 20 24]]` and not `[[6 8 10]]`: the three operations were exe
 first time when they were written, then replayed by the sequence on `[[6 8 10]]`
 (`6+1+1 = 8`, `8×2 = 16`, …).
 
-To get the expected result, reset the data before running the sequence, for instance
-through a NumPy view of the socket:
+The data keeps accumulating at each execution: `spu.array` does not restore its values, so
+a second `seq.exec_seq()` gives `[[36 44 52]]`. Describing the graph in a
+`with spu.sequence()` block, or resetting the data once before the sequence, only removes
+the first execution, not this accumulation.
+
+To get the expected result at every execution, start the graph from an `initializer`: its
+task writes `data_init` to its output at each execution, so the in-place operations
+always start from the initial values:
 
 ```python
->>> x = spu.array([1, 2, 3])
->>> x_view = x.numpy
->>> x += 1
->>> x += 1
->>> x *= 2
->>> seq = spu.Sequence(x)
->>> x_view[:] = [1, 2, 3]   # restore the initial values
+>>> ini = spu.initializer(3, dtype=spu.int64)
+>>> ini.data_init[0][:] = [1, 2, 3]
+>>> with spu.sequence() as seq:
+...     x = ini.initialize()
+...     x += 1
+...     x += 1
+...     x *= 2
+>>> seq.exec_seq()
+>>> x.numpy
+array([[ 6,  8, 10]], dtype=int64)
 >>> seq.exec_seq()
 >>> x.numpy
 array([[ 6,  8, 10]], dtype=int64)
 ```
+
+Operators that create a new socket do not have this problem, since they do not modify
+their operands: with `y = (x + 1 + 1) * 2` in the block, `y` is `[[6 8 10]]` at each
+execution, even when `x` comes from `spu.array`.
 
 ## Process several frames at once
 

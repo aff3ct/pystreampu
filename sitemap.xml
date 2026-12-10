@@ -2,98 +2,98 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://aff3ct.github.io/pystreampu/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://aff3ct.github.io/pystreampu/concepts/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://aff3ct.github.io/pystreampu/dev_guidelines/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://aff3ct.github.io/pystreampu/install/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://aff3ct.github.io/pystreampu/guides/control_flow/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://aff3ct.github.io/pystreampu/guides/cpp_module/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://aff3ct.github.io/pystreampu/guides/debugging/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://aff3ct.github.io/pystreampu/guides/julia_module/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://aff3ct.github.io/pystreampu/guides/profiling/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://aff3ct.github.io/pystreampu/guides/python_module/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://aff3ct.github.io/pystreampu/guides/realtime/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://aff3ct.github.io/pystreampu/guides/socket_operations/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://aff3ct.github.io/pystreampu/guides/visualize/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://aff3ct.github.io/pystreampu/reference/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://aff3ct.github.io/pystreampu/reference/core/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://aff3ct.github.io/pystreampu/reference/execution/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://aff3ct.github.io/pystreampu/reference/modules/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://aff3ct.github.io/pystreampu/reference/operators/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://aff3ct.github.io/pystreampu/reference/sockets/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://aff3ct.github.io/pystreampu/reference/tools/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://aff3ct.github.io/pystreampu/tutorial/first_steps/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://aff3ct.github.io/pystreampu/tutorial/going_further/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://aff3ct.github.io/pystreampu/tutorial/parallelism/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
     <url>
          <loc>https://aff3ct.github.io/pystreampu/tutorial/sequence/</loc>
-         <lastmod>2026-12-09</lastmod>
+         <lastmod>2026-12-10</lastmod>
     </url>
 </urlset>

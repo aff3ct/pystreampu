@@ -54,6 +54,17 @@ print(out)
 
 ## Getting started
 
+### Install from PyPI
+
+```bash
+pip install streampu
+```
+
+Pre-built packages (wheels) are available for Linux (x86_64 and aarch64) and macOS
+(arm64 and x86_64), for Python 3.10 to 3.14 (including the free-threaded 3.14t). Windows
+is not supported for now. On another platform, `pip` compiles `streampu` from its source
+distribution, which needs a C++ compiler and CMake.
+
 ### Install from the sources
 
 Clone the repository (with its submodules)
@@ -82,6 +93,28 @@ pip install -v -Ccmake.define.YOUR_CMAKE_FLAG1=CONTENT1 -Ccmake.define.YOUR_CMAK
 
 where you can replace `YOUR_CMAKE_FLAG1` and `YOUR_CMAKE_FLAG2` by the flags you want
 and set `CONTENT1` and `CONTENT2` values.
+
+### Install with Julia modules
+
+The modules written in Julia (`spu.Stateless_Julia`, `spu.Stateful_Julia`) need
+`streampu` compiled with Julia: the pre-built packages (wheels) of PyPI do not include
+them. Build `streampu` from its sources instead, with Julia (>= 1.10.9) installed:
+
+```bash
+# Folder of the julia executable (with juliaup, `julia` in the PATH is a launcher)
+export JULIA_BINDIR=$(julia --startup-file=no -e 'print(Sys.BINDIR)')
+
+# From PyPI (source distribution), or from a clone: pip install ./pystreampu -C ...
+pip install streampu --no-binary streampu -C cmake.define.SPU_LINK_JULIA=ON
+
+# Check, from another folder than the repository: prints True
+python -c "import streampu as spu; print(spu.julia.available())"
+```
+
+`streampu` is then linked to the `libjulia` of this installation of Julia: rebuild it
+(add `--force-reinstall --no-cache-dir`) after each update of Julia. See the
+[installation guide](https://aff3ct.github.io/pystreampu/install/#julia-modules) for
+the details.
 
 ### Install for development
 

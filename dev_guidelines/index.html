@@ -1498,18 +1498,21 @@ the examples of the documentation and compares their results with these outputs:
 <div class="highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>python<span class="w"> </span>scripts/check_tutorial.py
 </span></code></pre></div>
 <h2 id="updating-streampu">Updating StreamPU<a class="headerlink" href="#updating-streampu" title="Permanent link">&para;</a></h2>
-<p>Each minor version of pyStreamPU embeds one minor version of StreamPU (see the table of
-versions in the <a href="../install/#versions">installation page</a>). The new versions of StreamPU
-are integrated one at a time, by <code>ci/update_streampu.py</code>:</p>
+<p>Each version of pyStreamPU embeds one version of StreamPU (see the table of versions in
+the <a href="../install/#versions">installation page</a>). The new versions of StreamPU are integrated
+one at a time, by <code>ci/update_streampu.py</code>:</p>
 <ul>
-<li>the scheduled pipeline <code>update-streampu</code> (variable <code>STREAMPU_UPDATE=true</code>) runs it on
-  the default branch. When StreamPU has a newer tag than <code>SPU_OVERRIDE_VERSION</code>, it
-  creates the branch <code>streampu-X.Y.Z</code> (submodule, <code>SPU_OVERRIDE_VERSION</code>, table of
-  versions) and opens a merge request whose description is the integration plan. The
-  merge request is a draft when StreamPU changes its public headers, its classes, its
-  CMake options or its dependencies;</li>
-<li>after the merge (squash), tag the default branch with the version given in the plan.</li>
+<li>the GitHub workflow <code>update-streampu</code> runs it every Monday, and by hand (Actions &gt;
+  update-streampu &gt; Run workflow, with an optional tag and a dry-run mode). When StreamPU
+  has a newer tag than <code>SPU_OVERRIDE_VERSION</code>, it creates the branch <code>streampu-X.Y.Z</code>
+  (submodule, <code>SPU_OVERRIDE_VERSION</code>, table of versions) and opens a pull request whose
+  description is the integration plan, then runs the workflow <code>ci</code> on it. The pull
+  request is a draft when StreamPU changes its public headers, its classes, its CMake
+  options or its dependencies;</li>
+<li>after the merge (squash), tag <code>develop</code> with the version given in the plan.</li>
 </ul>
+<p>The workflow uses its own token: in Settings &gt; Actions &gt; General &gt; Workflow permissions,
+"Allow GitHub Actions to create and approve pull requests" must be checked.</p>
 <p>pyStreamPU also has releases of its own between two versions of StreamPU (fixes, new
 features of the wrapper): the bot computes the new version from the latest tag of
 pyStreamPU, so the numbers of pyStreamPU and StreamPU do not have to match.</p>

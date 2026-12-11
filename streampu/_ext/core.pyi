@@ -1166,9 +1166,37 @@ class _Pipeline(streampu._ext.interfaces.Interface_get_set_n_frames):
         Bind the adaptors that connect the stages (done when the pipeline is built).
         """
 
+    @typing.overload
     def exec(self) -> None:
         """
         Execute the pipeline until a module is done (e.g. a source at the end of its file) or SIGINT is received.
+        """
+
+    @typing.overload
+    def exec(self, stop_condition: collections.abc.Callable[[], bool]) -> None:
+        """
+        Execute the pipeline until `stop_condition()` returns True, a module is done or SIGINT is received.
+
+        `stop_condition` is called by the threads of the last stage, after each of their executions. When it
+        returns True, the last stage stops, then the stages before it. It can block: the last stage then waits,
+        and the stages before it wait too once the buffers between the stages are full (a way to pause the
+        pipeline). It must not raise.
+
+        Args:
+            stop_condition (Callable[[], bool]): called after each execution of the last stage
+        """
+
+    @typing.overload
+    def exec(self, stop_conditions: collections.abc.Sequence[collections.abc.Callable[[], bool]]) -> None:
+        """
+        Execute the pipeline with one stop condition per stage.
+
+        `stop_conditions[s]()` is called by the threads of the stage `s` after each of their executions; when it
+        returns True, the stage stops, and the next one stops when it has nothing more to pull. A list of one
+        condition is the same as `exec(stop_condition)`. The conditions must not raise.
+
+        Args:
+            stop_conditions (list[Callable[[], bool]]): one condition per stage, or a single one for the last stage
         """
 
     def export_dot(self, file_name: str) -> None:

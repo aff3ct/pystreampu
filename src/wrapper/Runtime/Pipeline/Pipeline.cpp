@@ -95,6 +95,41 @@ pyspu::wrapper::wrap_pipeline(py::handle scope)
                            self.exec();
                        }, "Execute the pipeline until a module is done (e.g. a source at the end of its file) or SIGINT is received.");
 
+    // The conditions are Python callables called by the C++ threads of the stages: pybind11 takes the GIL for each call
+    // (`pybind11/functional.h`), so the GIL is released while the pipeline runs.
+    pipeline_class.def("exec",
+                       [](spu::runtime::Pipeline& self, std::function<bool()> stop_condition)
+                       {
+                           py::gil_scoped_release release{};
+                           self.exec(stop_condition);
+                       }, "stop_condition"_a, R"pbdoc(
+        Execute the pipeline until `stop_condition()` returns True, a module is done or SIGINT is received.
+
+        `stop_condition` is called by the threads of the last stage, after each of their executions. When it
+        returns True, the last stage stops, then the stages before it. It can block: the last stage then waits,
+        and the stages before it wait too once the buffers between the stages are full (a way to pause the
+        pipeline). It must not raise.
+
+        Args:
+            stop_condition (Callable[[], bool]): called after each execution of the last stage
+    )pbdoc");
+
+    pipeline_class.def("exec",
+                       [](spu::runtime::Pipeline& self, std::vector<std::function<bool()>> stop_conditions)
+                       {
+                           py::gil_scoped_release release{};
+                           self.exec(stop_conditions);
+                       }, "stop_conditions"_a, R"pbdoc(
+        Execute the pipeline with one stop condition per stage.
+
+        `stop_conditions[s]()` is called by the threads of the stage `s` after each of their executions; when it
+        returns True, the stage stops, and the next one stops when it has nothing more to pull. A list of one
+        condition is the same as `exec(stop_condition)`. The conditions must not raise.
+
+        Args:
+            stop_conditions (list[Callable[[], bool]]): one condition per stage, or a single one for the last stage
+    )pbdoc");
+
     pipeline_class.def("export_dot",
                        [](spu::runtime::Pipeline& self, const std::string& file_name)
                        {

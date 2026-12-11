@@ -1457,6 +1457,18 @@ only rebind the local variable <code>y</code> and leave the socket unchanged.</p
 </div>
 <p>The arrays are 2D (one row per frame): write the codelet so that it works on all the
 rows, as above.</p>
+<p>With <a href="../../tutorial/sequence/#process-several-frames-at-once">several frames per execution</a>
+(<code>n_frames &gt; 1</code>), the codelet is called once per <strong>wave</strong> of <code>n_frames_per_wave</code> frames:
+by default once per frame, with <code>frame_id</code> = 0, 1, … In the codelet, <code>numpy</code> and <code>wave</code>
+then only hold the rows of the current wave, never the other frames. Set
+<code>mdl.n_frames_per_wave = n_frames</code> to process all the frames in a single call.</p>
+<div class="admonition warning">
+<p class="admonition-title">pyStreamPU 1.5.0 and earlier</p>
+<p>In these versions, <code>numpy</code> kept <code>n_frames</code> rows in a codelet called once per wave,
+starting at the current frame: the rows after the first ones were not part of the
+call, and the last ones were past the end of the buffer. Use <code>wave</code> in the codelets
+that must also run on these versions.</p>
+</div>
 <h2 id="use-the-module">Use the module<a class="headerlink" href="#use-the-module" title="Permanent link">&para;</a></h2>
 <p>The task can now be called like any other task:</p>
 <div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">x</span> <span class="o">=</span> <span class="n">spu</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">spu</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>

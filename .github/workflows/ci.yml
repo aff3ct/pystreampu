@@ -1,0 +1,96 @@
+# Lint and tests, on every pull request and every push to develop.
+#
+# Port of the jobs isort, black, flake8, tests, tutorial and stubs of GitLab CI. The jobs
+# julia and coverage-cpp are not ported yet; the Python coverage is in coverage.yml.
+#
+# The tests install the package (not editable) and run from the root of the repository:
+# the import mode of pytest (importlib, pyproject.toml) does not put the `streampu/` folder
+# of the repository before the installed package.
+name: ci
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: lint (isort, black, flake8)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Same versions as the dev dependencies of pyproject.toml
+      - run: python -m pip install isort==8.0.1 black==26.10.1 flake8
+      - run: scripts/lint.sh --check
+
+  tests:
+    name: tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      # The oldest version, the free-threaded build, and the version of the checks below
+      # (3.12 also runs the tests in coverage.yml)
+      matrix:
+        python: ["3.10", "3.14t"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0  # tags, for the version computed by setuptools_scm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Build and install streampu
+        env:
+          CMAKE_BUILD_PARALLEL_LEVEL: 4
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install . pytest pytest-xdist
+      - name: Tests
+        run: |
+          # From another folder: the `streampu/` folder of the repository is not imported
+          # (`python -P` would do it, but only from Python 3.11)
+          (cd "${RUNNER_TEMP}" && python -c "import streampu; print('streampu loaded from:', streampu.__file__)")
+          pytest tests -n 4
+
+  checks:
+    name: tutorial and stubs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build and install streampu
+        env:
+          CMAKE_BUILD_PARALLEL_LEVEL: 4
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install . pybind11-stubgen==2.5.5 black==26.10.1 isort==8.0.1
+      # The examples of the documentation give the results written in the pages
+      - name: Tutorial
+        run: python scripts/check_tutorial.py
+      # The committed stubs of streampu._ext match the C++ bindings. Not blocking, as on
+      # GitLab: a difference is reported as a warning of the run.
+      - name: Stubs
+        run: |
+          ./scripts/generate_stubs.sh
+          if ! git diff --quiet -- streampu/_ext; then
+            git diff --stat -- streampu/_ext
+            git diff -- streampu/_ext | head -n 80
+            echo "::warning title=Stubs outdated::run scripts/generate_stubs.sh and commit streampu/_ext"
+          fi

@@ -1,7 +1,13 @@
 # StreamPU
 
+[![CI](https://github.com/aff3ct/pystreampu/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/aff3ct/pystreampu/actions/workflows/ci.yml?query=branch%3Adevelop)
 [![wheels](https://github.com/aff3ct/pystreampu/actions/workflows/wheels.yml/badge.svg)](https://github.com/aff3ct/pystreampu/actions/workflows/wheels.yml)
+[![PyPI](https://img.shields.io/pypi/v/streampu)](https://pypi.org/project/streampu/)
+[![Python versions](https://img.shields.io/pypi/pyversions/streampu)](https://pypi.org/project/streampu/)
+[![coverage](https://codecov.io/gh/aff3ct/pystreampu/branch/develop/graph/badge.svg)](https://codecov.io/gh/aff3ct/pystreampu)
 [![documentation](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://aff3ct.github.io/pystreampu/)
+[![DOI](https://img.shields.io/badge/DOI-10.1002%2Fcpe.7820-blue)](https://doi.org/10.1002/cpe.7820)
+[![code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 Python bindings for [StreamPU](https://github.com/aff3ct/streampu), a C++ Domain
@@ -54,6 +60,17 @@ print(out)
 
 ## Getting started
 
+### Install from PyPI
+
+```bash
+pip install streampu
+```
+
+Pre-built packages (wheels) are available for Linux (x86_64 and aarch64) and macOS
+(arm64 and x86_64), for Python 3.10 to 3.14 (including the free-threaded 3.14t). Windows
+is not supported for now. On another platform, `pip` compiles `streampu` from its source
+distribution, which needs a C++ compiler and CMake.
+
 ### Install from the sources
 
 Clone the repository (with its submodules)
@@ -82,6 +99,28 @@ pip install -v -Ccmake.define.YOUR_CMAKE_FLAG1=CONTENT1 -Ccmake.define.YOUR_CMAK
 
 where you can replace `YOUR_CMAKE_FLAG1` and `YOUR_CMAKE_FLAG2` by the flags you want
 and set `CONTENT1` and `CONTENT2` values.
+
+### Install with Julia modules
+
+The modules written in Julia (`spu.Stateless_Julia`, `spu.Stateful_Julia`) need
+`streampu` compiled with Julia: the pre-built packages (wheels) of PyPI do not include
+them. Build `streampu` from its sources instead, with Julia (>= 1.10.9) installed:
+
+```bash
+# Folder of the julia executable (with juliaup, `julia` in the PATH is a launcher)
+export JULIA_BINDIR=$(julia --startup-file=no -e 'print(Sys.BINDIR)')
+
+# From PyPI (source distribution), or from a clone: pip install ./pystreampu -C ...
+pip install streampu --no-binary streampu -C cmake.define.SPU_LINK_JULIA=ON
+
+# Check, from another folder than the repository: prints True
+python -c "import streampu as spu; print(spu.julia.available())"
+```
+
+`streampu` is then linked to the `libjulia` of this installation of Julia: rebuild it
+(add `--force-reinstall --no-cache-dir`) after each update of Julia. See the
+[installation guide](https://aff3ct.github.io/pystreampu/install/#julia-modules) for
+the details.
 
 ### Install for development
 

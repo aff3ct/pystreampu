@@ -56,20 +56,51 @@ scripts/generate_stubs.sh
 
 The CI job `stubs` checks that they are up to date.
 
-## Building and publishing the wheels
+## Publishing a version
 
-The wheels are built by GitLab CI on the tags `v*`, or on demand (Build > Pipelines >
-Run pipeline), when the variable `BUILD_WHEELS` is `"true"`. It is `"false"` by default
-for now: the jobs below are then not created. Set it in Settings > CI/CD > Variables, or
-when running a pipeline. The pipeline of a tag can be run again later (Run pipeline, on
-the tag) to add the wheels of some platforms to a version that is already published:
-`publish` skips the files already uploaded, and the files of PyPI cannot be replaced.
+The GitHub workflow `.github/workflows/wheels.yml` (repository `aff3ct/pystreampu`)
+builds the wheels of Linux (x86_64, aarch64) and macOS (arm64, x86_64), for every Python
+version of `requires-python`, and the sdist. There are no Windows wheels: pyStreamPU does
+not compile with MSVC yet. Run by hand (Actions > wheels > Run workflow), the workflow
+only builds and tests them. On a tag `v*`, it also publishes them:
+
+1. on TestPyPI, right after the build;
+2. on PyPI, once a reviewer of the GitHub environment `pypi` approves the deployment.
+   A failure on TestPyPI does not block this step. Before approving, check the version
+   on TestPyPI
+   (`pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple streampu==X.Y.Z`),
+   or install the wheels of the artifact `dist` of the run.
+
+To publish a version, tag the commit of `develop` and push the tag to GitHub:
+
+```bash
+git tag -a v1.5.0 -m "v1.5.0"
+git push aff3ct v1.5.0
+```
+
+The version of the package is the tag (setuptools_scm). The files of PyPI cannot be
+replaced: a fix needs a new version.
+
+The publication on PyPI uses Trusted Publishing, with no token. Setup, once, on PyPI
+(Account > Publishing > Add a new pending publisher): project `streampu`, owner `aff3ct`,
+repository `pystreampu`, workflow `wheels.yml`, environment `pypi`. On GitHub
+(Settings > Environments), create the environments `testpypi` and `pypi`; give `pypi`
+some required reviewers and restrict its deployments to the tags `v*`.
+
+The publication on TestPyPI uses an API token, in the secret `TEST_PYPI_API_TOKEN` of the
+environment `testpypi`: Trusted Publishing needs a maintainer of the project `streampu` on
+TestPyPI to set it up.
+
+## Building the wheels on GitLab CI
+
+GitLab CI can also build the wheels, without publishing them, on the tags `v*` or on
+demand (Build > Pipelines > Run pipeline), when the variable `BUILD_WHEELS` is `"true"`.
+It is `"false"` by default for now: the jobs below are then not created. Set it in
+Settings > CI/CD > Variables, or when running a pipeline.
 
 - `build-wheels-linux` (Linux x86_64) and `sdist` run on the x86 runner;
 - `build-wheels-macos` (macOS arm64 and x86_64) and `build-wheels-linux-aarch64` run on
-  an Apple Silicon Mac registered as a runner (shell executor, tag `macos-arm64`);
-- on a tag, `publish` uploads all of them to TestPyPI, or to PyPI when the variable
-  `PYPI_REPOSITORY_URL` is `https://upload.pypi.org/legacy/`.
+  an Apple Silicon Mac registered as a runner (shell executor, tag `macos-arm64`).
 
 Setup of the Apple Silicon runner, under a dedicated user account (a standard account,
 for example `gitlab-runner`, with no access to personal data):
@@ -103,13 +134,6 @@ for example `gitlab-runner`, with no access to personal data):
   account (System Settings > Users & Groups), so that the runner comes back after a
   restart.
 
-Publication: the masked and protected variable `PYPI_API_TOKEN` holds an API token of
-TestPyPI (or PyPI), and the tags `v*` must be protected (Settings > Repository >
-Protected tags) so that the job of a tag can read it.
-
-The GitHub workflow `.github/workflows/wheels.yml` only runs on demand and publishes
-nothing: it can test the platforms that GitLab does not cover, such as Windows.
-
 ## Documentation
 
 The documentation is written in Markdown in `docs/` and built with MkDocs:
@@ -138,17 +162,21 @@ python scripts/check_tutorial.py
 
 ## Updating StreamPU
 
-Each minor version of pyStreamPU embeds one minor version of StreamPU (see the table of
-versions in the [installation page](install.md#versions)). The new versions of StreamPU
-are integrated one at a time, by `ci/update_streampu.py`:
+Each version of pyStreamPU embeds one version of StreamPU (see the table of versions in
+the [installation page](install.md#versions)). The new versions of StreamPU are integrated
+one at a time, by `ci/update_streampu.py`:
 
-- the scheduled pipeline `update-streampu` (variable `STREAMPU_UPDATE=true`) runs it on
-  the default branch. When StreamPU has a newer tag than `SPU_OVERRIDE_VERSION`, it
-  creates the branch `streampu-X.Y.Z` (submodule, `SPU_OVERRIDE_VERSION`, table of
-  versions) and opens a merge request whose description is the integration plan. The
-  merge request is a draft when StreamPU changes its public headers, its classes, its
-  CMake options or its dependencies;
-- after the merge (squash), tag the default branch with the version given in the plan.
+- the GitHub workflow `update-streampu` runs it every Monday, and by hand (Actions >
+  update-streampu > Run workflow, with an optional tag and a dry-run mode). When StreamPU
+  has a newer tag than `SPU_OVERRIDE_VERSION`, it creates the branch `streampu-X.Y.Z`
+  (submodule, `SPU_OVERRIDE_VERSION`, table of versions) and opens a pull request whose
+  description is the integration plan, then runs the workflow `ci` on it. The pull
+  request is a draft when StreamPU changes its public headers, its classes, its CMake
+  options or its dependencies;
+- after the merge (squash), tag `develop` with the version given in the plan.
+
+The workflow uses its own token: in Settings > Actions > General > Workflow permissions,
+"Allow GitHub Actions to create and approve pull requests" must be checked.
 
 pyStreamPU also has releases of its own between two versions of StreamPU (fixes, new
 features of the wrapper): the bot computes the new version from the latest tag of

@@ -10,20 +10,20 @@ source env/bin/activate
 ## Pre-built packages
 
 Wheels are built for Linux (x86_64 and aarch64) and macOS (arm64 and x86_64), for
-Python 3.10 to 3.14 (including the free-threaded 3.14t). There are no wheels for Windows
-for now: on Windows, `pip` compiles the package from its source distribution, which needs
-a C++ compiler (Visual Studio) and CMake.
+Python 3.10 to 3.14 (including the free-threaded 3.14t). Windows is not supported for
+now: pyStreamPU does not compile with MSVC yet.
 
 ## Versions
 
-Each minor version of pyStreamPU embeds one minor version of
-[StreamPU](https://github.com/aff3ct/streampu): pyStreamPU 1.2.x follows StreamPU 1.10.x.
-pyStreamPU also has releases of its own, so each row gives the first version of
-pyStreamPU that embeds a version of StreamPU; the following versions of pyStreamPU embed
-it too, until the next row.
+Each version of pyStreamPU embeds one version of
+[StreamPU](https://github.com/aff3ct/streampu): for instance, pyStreamPU 1.4.0 and later
+embed StreamPU 1.11.0. pyStreamPU also has releases of its own, so each row gives the
+first version of pyStreamPU that embeds a version of StreamPU; the following versions of
+pyStreamPU embed it too, until the next row.
 
 | pyStreamPU (from) | StreamPU |
 |-------------------|----------|
+| 1.4.0             | 1.11.0   |
 | 1.2.0             | 1.10.0   |
 | 1.1.4             | 1.9.4    |
 | 1.1.3             | 1.9.3    |

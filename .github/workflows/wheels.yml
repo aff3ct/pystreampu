@@ -1,15 +1,27 @@
-# Build the wheels of all the platforms and the sdist, on demand only (Actions > wheels >
-# Run workflow). It does not publish anything.
+# Build the wheels of all the platforms and the sdist, and publish them on the tags `v*`.
 #
-# The wheels that are published are built and uploaded by GitLab CI
-# (gitlab.bordeaux-inp.fr, jobs build-wheels-* and publish): Linux x86_64 on the x86
-# runner, macOS and Linux aarch64 on the Apple Silicon runner. This workflow stays useful to
-# test a platform that GitLab does not cover (Windows). The Python versions come from
-# `requires-python` and the options from [tool.cibuildwheel] in pyproject.toml.
+# - Run by hand (Actions > wheels > Run workflow): builds and tests only, publishes nothing.
+# - On a tag `v*` pushed to aff3ct/pystreampu: builds, then publishes on TestPyPI, then on
+#   PyPI once a reviewer of the environment `pypi` approves the deployment.
+#
+# PyPI: Trusted Publishing (OpenID Connect), no token is stored. Setup, once, on
+# https://pypi.org (Account > Publishing): owner `aff3ct`, repository `pystreampu`,
+# workflow `wheels.yml`, environment `pypi`. TestPyPI: API token, in the secret
+# TEST_PYPI_API_TOKEN of the environment `testpypi`. On GitHub (Settings > Environments),
+# create the environments `testpypi` and `pypi`, and give `pypi` some required reviewers
+# and the deployment tags `v*`.
+#
+# The Python versions come from `requires-python` and the options from [tool.cibuildwheel]
+# in pyproject.toml. The version of the package is the tag (setuptools_scm).
 name: wheels
 
 on:
   workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
 
 jobs:
   build_wheels:
@@ -24,9 +36,9 @@ jobs:
         os:
           - ubuntu-latest      # Linux x86_64
           - ubuntu-24.04-arm   # Linux aarch64
-          - macos-14           # macOS arm64
+          - macos-15           # macOS arm64
           - macos-15-intel     # macOS x86_64
-          - windows-latest     # Windows AMD64
+          # No Windows for now: pyStreamPU does not compile with MSVC yet
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,3 +67,70 @@ jobs:
         with:
           name: sdist
           path: dist/*.tar.gz
+
+  # Gathers the files to publish and checks them, once for both indexes
+  dist:
+    name: files to publish
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [build_wheels, build_sdist]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wheels-*
+          path: dist
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: sdist
+          path: dist
+      - run: ls -l dist
+      - run: pipx run twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish_testpypi:
+    name: publish on TestPyPI
+    needs: dist
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/project/streampu/
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      # API token (secret TEST_PYPI_API_TOKEN of the environment `testpypi`): Trusted
+      # Publishing cannot be set up while no maintainer of the project on TestPyPI does it.
+      # Once it is, remove `password` and give the job `permissions: id-token: write`.
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          password: ${{ secrets.TEST_PYPI_API_TOKEN }}
+          # The workflow of a tag can be run again after a failure of the PyPI step
+          skip-existing: true
+
+  # Waits for the approval of a reviewer of the environment `pypi`: check the version on
+  # TestPyPI first (pip install -i https://test.pypi.org/simple/
+  # --extra-index-url https://pypi.org/simple streampu==X.Y.Z)
+  publish_pypi:
+    name: publish on PyPI
+    # After TestPyPI (a rehearsal), but not blocked by its failure: only the files to
+    # publish are needed
+    needs: [dist, publish_testpypi]
+    if: ${{ !cancelled() && needs.dist.result == 'success' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/streampu/
+    permissions:
+      id-token: write  # Trusted Publishing
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1

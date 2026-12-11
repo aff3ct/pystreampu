@@ -7,6 +7,7 @@
 #include <utility>
 #include <vector>
 
+#include "wrapper/Common/Tools/running_codelet.hpp"
 #include "wrapper/Common/pybind11_common.h"
 #include "wrapper/Julia/gc_region.hpp"
 #include <streampu.hpp>
@@ -277,6 +278,8 @@ python_codelet(const pybind11::function& codelet)
         Worker_gil_acquire gil;
         if (cache.cached_m != &m || cache.cached_t != &t)
             cache.init(m, t);
+        // `Socket.numpy` of the sockets of `t` gives only the rows of the current wave
+        Running_codelet_guard running(t, m);
 
         PyObject* res;
         if (frame_id == 0)

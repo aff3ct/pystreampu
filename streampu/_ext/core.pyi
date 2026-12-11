@@ -810,7 +810,7 @@ class Socket(streampu._ext.interfaces.Interface_reset):
     @property
     def numpy(self) -> numpy.ndarray:
         """
-        NumPy view of the data of the socket (no copy), with one row per frame.
+        NumPy view of the data of the socket (no copy), with one row per frame. In the Python codelet of its task, only the frames of the current call (like `wave`).
         """
 
     @property
